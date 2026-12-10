@@ -211,5 +211,71 @@ class InterfaceModel(unittest.TestCase):
             gen.validate(m)
 
 
+    def test_complete_hk_cache_contract(self):
+        cache = self.model["p0_contract"]["system_hk_cache"]
+        self.assertEqual(cache["encoding"], "complete_hk_application_data")
+        vectors = json.loads((ROOT/"interfaces/vectors/p0.json").read_text())["vectors"]
+        by_name = {v["name"]: v for v in vectors}
+        checked = 0
+        for v in vectors:
+            if "p0_cache_valid" not in v:
+                continue
+            checked += 1
+            with self.subTest(vector=v["name"]):
+                app = bytes.fromhex(v["application_hex"])
+                snapshot, end = decode(self.model, "system_hk", app)
+                valid = end == len(app)
+                for endpoint in snapshot["endpoints"]:
+                    seen = set()
+                    for block in endpoint["structures"]:
+                        sid = block["structure_id"]
+                        try:
+                            hk, used = decode(self.model, "hk_report", block["block"])
+                            body = hk["structure_body"]
+                            valid = valid and used == len(block["block"]) and hk["structure_id"] == sid
+                            valid = valid and sid not in seen
+                            if sid == 1:
+                                _, size = decode(self.model, "hk_heartbeat", body)
+                                valid = valid and size == len(body)
+                            elif sid == 2:
+                                prefix, size = decode(self.model, "hk_health", body)
+                                name = "p0_obc_health_extension" if endpoint["producer_apid"] == 256 else "p0_antenna_health_extension"
+                                _, ext_size = decode(self.model, name, prefix["extension"])
+                                valid = valid and size == len(body) and ext_size == len(prefix["extension"])
+                            else:
+                                valid = False
+                        except ValueError:
+                            valid = False
+                        seen.add(sid)
+                self.assertEqual(valid, v["p0_cache_valid"])
+                if v["name"] == "tm_system_hk_complete_cache":
+                    self.assertEqual(len(app), 265)
+                    obc, antenna = snapshot["endpoints"]
+                    for endpoint, health in [(obc, "tm_obc_health_extension"), (antenna, "tm_antenna_health_extension")]:
+                        blocks = {b["structure_id"]: b["block"] for b in endpoint["structures"]}
+                        self.assertEqual(blocks[1], bytes.fromhex(by_name["tm_hk_heartbeat_unsynced"]["application_hex"]))
+                        self.assertEqual(blocks[2], bytes.fromhex(by_name[health]["application_hex"]))
+        self.assertEqual(checked, 4)
+
+    def test_independent_sequence_and_event_routing(self):
+        contract = self.model["p0_contract"]
+        self.assertEqual(contract["time_sequence"]["ownership"], "immediate_sender")
+        self.assertEqual(contract["event_routing"]["forwarded_changes"], ["pus_destination_id", "crc16"])
+        vectors = {v["name"]:v for v in json.loads((ROOT/"interfaces/vectors/p0.json").read_text())["vectors"]}
+        g = vectors["tc_time_ground_provenance"]
+        o = vectors["tc_time_obc_independent_sequence"]
+        gt, _ = decode(self.model, "set_mission_time", bytes.fromhex(g["application_hex"]))
+        ot, _ = decode(self.model, "set_mission_time", bytes.fromhex(o["application_hex"]))
+        self.assertEqual(gt["source"], ot["source"])
+        self.assertNotEqual(gt["sequence"], ot["sequence"])
+        self.assertEqual((g["source_or_destination"],o["source_or_destination"]),(16,1))
+        src = vectors["tm_antenna_ground_up"]
+        dest = vectors["tm_antenna_event_forwarded_by_obc"]
+        for field in ("apid", "sequence_count", "message_type_counter", "ack_or_time_status",
+                      "cuc_coarse", "cuc_fine", "application_hex", "service", "subservice"):
+            self.assertEqual(src[field], dest[field])
+        self.assertEqual((src["source_or_destination"],dest["source_or_destination"]),(1,16))
+
+
 if __name__ == "__main__":
     unittest.main()

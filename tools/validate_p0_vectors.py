@@ -91,6 +91,31 @@ def check(v):
         else:
             raise AssertionError("unhandled endpoint contract fixture")
         assert valid == v["p0_endpoint_contract_valid"], v["name"]
+    if "p0_cache_valid" in v:
+        # Fixed layout checks independent of the model/generator.
+        offset = 14
+        valid = len(app) >= offset and app[13] == 2
+        apids = set()
+        for _ in range(app[13]):
+            apid = int.from_bytes(app[offset:offset+2], "big")
+            count = app[offset+29]
+            valid = valid and apid in (0x100, 0x103) and apid not in apids and count <= 2
+            apids.add(apid)
+            offset += 30
+            seen = set()
+            for _ in range(count):
+                sid, age, size = struct.unpack_from(">HIH", app, offset)
+                offset += 8
+                block = app[offset:offset+size]
+                expected = 32 if sid == 1 else {0x100:41, 0x103:54}.get(apid) if sid == 2 else None
+                valid = (valid and sid not in seen and size == expected
+                         and len(block) == size and int.from_bytes(block[:2], "big") == sid)
+                seen.add(sid)
+                offset += size
+        valid = valid and offset == len(app) and apids == {0x100, 0x103}
+        assert valid == v["p0_cache_valid"], v["name"]
+        if v["name"] == "tm_system_hk_complete_cache":
+            assert len(app) == 265 and len(raw) == 286
     if not tc and v["service"] == 1 and v["subservice"] == 2:
         assert len(app) == 8 and int.from_bytes(app[6:8], "big") == 0
 
@@ -128,6 +153,18 @@ def main():
         assert bytes.fromhex(tm["application_hex"])[:4] == bytes.fromhex(tc["wire_hex"])[:4]
         if tc["expected_service1_failure"] is not None:
             assert int.from_bytes(bytes.fromhex(tm["application_hex"])[4:6], "big") == tc["expected_service1_failure"]
+    # DEC-11: provenance stays, application sequence changes independently.
+    ground = by_name["tc_time_ground_provenance"]
+    obc = by_name["tc_time_obc_independent_sequence"]
+    gapp, oapp = bytes.fromhex(ground["application_hex"]), bytes.fromhex(obc["application_hex"])
+    assert gapp[:11] == oapp[:11] and gapp[-2:] == b"\x00\x2a" and oapp[-2:] == b"\x00\x07"
+    assert (ground["source_or_destination"], ground["apid"]) == (16, 0x100)
+    assert (obc["source_or_destination"], obc["apid"]) == (1, 0x103)
+    # DEC-13: retain all original event bytes except destination and CRC.
+    ingress = bytes.fromhex(by_name["tm_antenna_ground_up"]["wire_hex"])
+    forwarded = bytes.fromhex(by_name["tm_antenna_event_forwarded_by_obc"]["wire_hex"])
+    assert ingress[:11] == forwarded[:11] and ingress[13:-2] == forwarded[13:-2]
+    assert ingress[11:13] == b"\x00\x01" and forwarded[11:13] == b"\x00\x10"
     print(f"PASS {len(vectors)} independent P0 reference vectors")
     if len(sys.argv) > 1:
         emit(vectors, sys.argv[1])

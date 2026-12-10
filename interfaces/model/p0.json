@@ -1049,7 +1049,7 @@
           "type": "REPEAT",
           "count_from": "endpoint_count",
           "layout": "system_hk_endpoint",
-          "description": "Repeated producer_apid:u16, supervision_state:u8, endpoint_state:u8, recovery_state:u8, recovery_reason:u8, recovery_action:u8, recovery_flags:u8, recovery_attempts:u16, recovery_successes:u16, last_recovery_result:u8, heartbeat_age_ms:u32, health_age_ms:u32, last_recovery_unix_ms:u64, structure_count:u8; then repeated structure_id:u16, age_ms:u32, block_length:u16, block[block_length]"
+          "description": "Repeated producer_apid:u16, supervision_state:u8, endpoint_state:u8, recovery_state:u8, recovery_reason:u8, recovery_action:u8, recovery_flags:u8, recovery_attempts:u16, recovery_successes:u16, last_recovery_result:u8, heartbeat_age_ms:u32, health_age_ms:u32, last_recovery_unix_ms:u64, structure_count:u8; then repeated structure_id:u16, age_ms:u32, block_length:u16, block[block_length]; DEC-12 block is complete validated TM[3,25] Application Data including structure_id and sample_unix_ms; outer/inner IDs match."
         }
       ]
     },
@@ -1138,7 +1138,8 @@
         {
           "name": "block",
           "type": "BYTES",
-          "length_from": "block_length"
+          "length_from": "block_length",
+          "description": "Complete validated TM[3,25] Application Data, including structure_id and original sample_unix_ms, excluding packet headers and CRC."
         }
       ]
     },
@@ -1179,7 +1180,8 @@
         },
         {
           "name": "sequence",
-          "type": "U16"
+          "type": "U16",
+          "description": "16-bit application sequence owned independently by the immediate sender (DEC-11), not the CCSDS Packet Sequence Count."
         }
       ]
     },
@@ -1735,6 +1737,36 @@
         ],
         "layout": "p0_event_time"
       }
-    ]
+    ],
+    "time_sequence": {
+      "ownership": "immediate_sender",
+      "width_bits": 16,
+      "hops": [
+        {
+          "source": "PUSID_GS",
+          "destination": "APID_OBC"
+        },
+        {
+          "source": "PUSID_OBC",
+          "destination": "APID_ANTENNA"
+        }
+      ]
+    },
+    "system_hk_cache": {
+      "encoding": "complete_hk_application_data",
+      "embedded_structure_id_matches": true,
+      "includes_sample_timestamp": true,
+      "includes_packet_headers_or_crc": false
+    },
+    "event_routing": {
+      "authority": "APID_OBC",
+      "onboard_destination": "PUSID_OBC",
+      "ground_destination": "PUSID_GS",
+      "forwarded_changes": [
+        "pus_destination_id",
+        "crc16"
+      ],
+      "preserve_producer": true
+    }
   }
 }

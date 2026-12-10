@@ -181,6 +181,8 @@ The shared PI-COMMS Ground stream carries OBC verification/HK/events as well as 
 | FPGA → Ethernet → PI-COMMS → Wi-Fi → GS | payload result object via S220 | OBC decides transfer; no OBC byte relay |
 | OBC → UART A → PI-COMMS → Wi-Fi → GS | System HK, events, spacecraft reporting | OBC-generated TM, forwarded without APID rewrite |
 
+DEC-13: Antenna's own P0 Service 5 reports first travel to OBC, addressed to OBC. OBC may send the validated event back toward Ground with only PUS Destination ID and CRC changed, preserving the original producer and counters. The independent router and Antenna carrier honor the destination, never regenerate the event or loop a Ground-addressed copy back to OBC. Ordinary carrier forwarding remains byte-preserving.
+
 Both OBC control links are **bidirectional after link establishment**. Unsolicited endpoint events or reports return over the same control connection. A failed KV260 USB host or Linux process may leave the Pi↔KV260 Ethernet data link operational; **OBC does not infer FPGA control health merely from an Ethernet link or USB electrical attachment**.
 
 ## 8. Failure handling and recovery

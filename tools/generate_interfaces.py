@@ -111,6 +111,15 @@ def validate(model):
         event_ids.add(s[event])
     require(event_ids == {e["value"] for e in model["enums"]["exn_p0_event_id_t"]}, "missing event bindings")
     require(s["EXN_TIME_SOURCE_GROUND"] == 1, "approved Ground provenance allocation")
+    require(contract["time_sequence"] == {"ownership": "immediate_sender", "width_bits": 16,
+            "hops": [{"source": "PUSID_GS", "destination": "APID_OBC"},
+                     {"source": "PUSID_OBC", "destination": "APID_ANTENNA"}]}, "DEC-11 time sequence ownership")
+    require(contract["system_hk_cache"] == {"encoding": "complete_hk_application_data",
+            "embedded_structure_id_matches": True, "includes_sample_timestamp": True,
+            "includes_packet_headers_or_crc": False}, "DEC-12 cache encoding")
+    require(contract["event_routing"] == {"authority": "APID_OBC", "onboard_destination": "PUSID_OBC",
+            "ground_destination": "PUSID_GS", "forwarded_changes": ["pus_destination_id", "crc16"],
+            "preserve_producer": True}, "DEC-13 event routing")
     seen_names, seen_ids = set(), set()
     for m in model["messages"]:
         name = m["name"]
@@ -274,6 +283,7 @@ def markdown(model, s):
                      (entry["event"], s[entry["event"]], s[entry["producer"]],
                       ", ".join(str(v) for v in entry["subtypes"]), entry["layout"], fixed(model, entry["layout"])))
     lines += [""]
+    lines += ["## P0 routing and cache policies","","- DEC-11: 16-bit time application sequence owned by immediate sender; Ground and OBC sequences independent.","- DEC-12: complete HK Application Data cached; embedded structure ID matches outer ID; original sample timestamp retained; no packet headers or CRC.","- DEC-13: onboard event destination OBC; OBC forwards to Ground, changing only PUS destination and CRC.",""]
     lines += ["## Deferred", "", "\n".join("- " + x for x in model["deferred"]), ""]
     return "\n".join(lines)
 

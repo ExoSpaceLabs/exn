@@ -277,6 +277,12 @@ Supported HK: EXN_HK_HEARTBEAT, EXN_HK_HEALTH.
 | EXN_EVENT_ANTENNA_TIME_LOST | 0x4040 | 0x103 | 2, 3 | p0_event_time | 2 |
 | EXN_EVENT_ANTENNA_TIME_SYNCED | 0x4041 | 0x103 | 1 | p0_event_time | 2 |
 
+## P0 routing and cache policies
+
+- DEC-11: 16-bit time application sequence owned by immediate sender; Ground and OBC sequences independent.
+- DEC-12: complete HK Application Data cached; embedded structure ID matches outer ID; original sample timestamp retained; no packet headers or CRC.
+- DEC-13: onboard event destination OBC; OBC forwards to Ground, changing only PUS destination and CRC.
+
 ## Deferred
 
 - DEC-05: periodic HK controls TC[3,5]/TC[3,6] are deferred; P0 uses OBC-controlled TC[3,27] polling. IDs retained, no P0 layouts.

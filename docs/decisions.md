@@ -14,10 +14,13 @@ Owner-approved decisions, 2026-12-10. Source: explicit owner approvals following
 | DEC-08 | Approved | P0 HEALTH and HEARTBEAT only. | Defer dedicated LINKS, SENSORS and other HK bodies; define essential OBC and Antenna HEALTH extensions. |
 | DEC-09 | Approved | Structured essential P0 events. | Define typed event auxiliary bodies and central event IDs, including affected endpoint identity for supervision events. |
 | DEC-10 | Approved | Adopt the detailed P0 endpoint wire contract in PR #23. | Fixed OBC/PI-COMMS HEALTH extensions, counters, eleven event bindings and typed auxiliary layouts; health_flags reserved zero in P0. |
+| DEC-11 | Approved | Independent mission-time sequence ownership per immediate sender. | Ground owns its sequence to OBC; OBC independently owns its distribution sequence. Provenance is unchanged. |
+| DEC-12 | Approved | Cache complete one-shot HK Application Data. | System HK embeds the original structure ID, acquisition timestamp and body, without CCSDS/PUS headers or CRC. |
+| DEC-13 | Approved | Route onboard events through OBC before Ground. | OBC consumes onboard events and manages forwarding, retaining producer identity. |
 
 ## Remaining detailed wire review
 
-DEC-10 approves the detailed HEALTH and event wire contract. Time-command sequencing, uncertainty semantics, clock freshness policy, exact System HK cached block composition and additional routing policy are handled by the follow-on decisions.
+DEC-10 approves the detailed HEALTH and event wire contract. DEC-11–13 establish sequence ownership, complete cached HK blocks and OBC-owned event routing. Numeric sequence freshness/restart handling, uncertainty semantics, clock freshness thresholds and event delivery/buffering policy remain separate decisions.
 
 New architecture, protocol, dependency, governance and scope decisions must be presented to the owner and approved before implementation. Routine implementation and corrections against already approved specifications may proceed without redundant approval. An unresolved interface definition is a decision request, not permission to invent a wire layout.
 

@@ -100,7 +100,7 @@ P0 HEARTBEAT uses the exact common fixed layout (state, time state, version, upt
 
 P0 HEALTH uses the common prefix and the exact Antenna extension in [P0 endpoint contract](p0-endpoints.md): Ground TCP and router IPC state, packet/byte forwarding counters, drops and queue depth. Dedicated LINKS, SENSORS, throughput, last RX/TX time and technology-specific signal metrics are later-profile features.
 
-Essential P0 event IDs and typed payloads are defined in [P0 endpoint contract](p0-endpoints.md), including boot, Ground TCP/router IPC link transitions and mission time transitions. Other representative later-profile events include:
+DEC-13: Antenna emits its own Service 5 events to OBC, not independently to Ground. On the return route it transports OBC-forwarded Ground-addressed events without rewriting them. Essential P0 event IDs and typed payloads are defined in [P0 endpoint contract](p0-endpoints.md), including boot, Ground TCP/router IPC link transitions and mission time transitions. Other representative later-profile events include:
 
 - Ground link established/lost;
 - uplink rejected/disabled;
