@@ -88,7 +88,9 @@ See [system architecture](docs/architecture.md) for the physical deployment, aut
 | [exn-pi-cam](https://github.com/ExoSpaceLabs/exn-pi-cam) | Raspberry Pi 5 Camera, Antenna and platform management services |
 | [exn-fpga-ai](https://github.com/ExoSpaceLabs/exn-fpga-ai) | FPGA payload-processing endpoint |
 
-Reusable building blocks are [CCSDSPack](https://github.com/ExoSpaceLabs/CCSDSPack) (packet/PUS library, **v2.0.0**), [HardRT](https://github.com/ExoSpaceLabs/hardrt) (STM32 runtime, **0.5.1**), [DAS](https://github.com/Inczert/device-abstraction-stack) (device abstraction, **v0.1.0**), and optionally [SpWKit](https://github.com/ExoSpaceLabs/spwkit) (logical transport, **v0.7.0**). Their integration boundaries are described in [system architecture](docs/architecture.md). SpWKit is optional, and independent/private FPGA SpaceWire products are outside EXN scope.
+Reusable building blocks are [CCSDSPack](https://github.com/ExoSpaceLabs/CCSDSPack) (packet/PUS library, **v2.1.0** selected for new C11 OBC integration; existing GS/HIL uses v2.0.0), [HardRT](https://github.com/ExoSpaceLabs/hardrt) (STM32 runtime, **0.6.0** candidate for OBC adoption; existing OBC design documents 0.5.1), [DAS](https://github.com/Inczert/device-abstraction-stack) (device abstraction, **v0.1.0**), and optionally [SpWKit](https://github.com/ExoSpaceLabs/spwkit) (logical transport, **v0.7.0**). Their integration boundaries are described in [system architecture](docs/architecture.md). SpWKit is optional, and independent/private FPGA SpaceWire products are outside EXN scope.
+
+The reusable-library versions are integration selections, not mission wire-format revisions or evidence that the components already consume them. See [EXN #12](https://github.com/ExoSpaceLabs/exn/issues/12) and [P0 roadmap #19](https://github.com/ExoSpaceLabs/exn/issues/19). Component repositories own their exact tested dependency pins.
 
 ## Current status
 

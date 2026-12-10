@@ -13,6 +13,10 @@ jobs:
   validate-interfaces:
     runs-on: ubuntu-22.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        ccsdspack: [v2.0.0, v2.1.0]
 
     steps:
       - name: Checkout EXN
@@ -23,9 +27,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential cmake ninja-build python3
 
-      - name: Build CCSDSPack v2.0.0
+      - name: Build CCSDSPack ${{ matrix.ccsdspack }}
         run: |
-          git clone --depth 1 --branch v2.0.0 \
+          git clone --depth 1 --branch '${{ matrix.ccsdspack }}' \
             https://github.com/ExoSpaceLabs/CCSDSPack.git \
             /tmp/ccsdspack
           cmake -S /tmp/ccsdspack -B /tmp/ccsdspack-build -G Ninja \
@@ -53,7 +57,28 @@ jobs:
         run: |
           mapfile -d '' configs < <(find interfaces/ccsdspack -type f -name '*.cfg' -print0 | sort -z)
           test "${#configs[@]}" -gt 0
-          /tmp/validate_ccsdspack_interfaces "${configs[@]}"
+          LD_LIBRARY_PATH=/tmp/ccsdspack-install/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} /tmp/validate_ccsdspack_interfaces "${configs[@]}"
+
+      - name: Validate fixed P0 vectors independently
+        run: python3 tools/validate_p0_vectors.py /tmp/exn_p0_fixtures.h
+
+      - name: Validate fixed P0 vectors with installed C++ API
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror \
+            -I/tmp -I/tmp/ccsdspack-install/include \
+            tools/validate_p0_cpp.cpp -L/tmp/ccsdspack-install/lib \
+            -Wl,-rpath-link,/tmp/ccsdspack-install/lib \
+            -lccsdspack -o /tmp/exn_p0_cpp
+          LD_LIBRARY_PATH=/tmp/ccsdspack-install/lib /tmp/exn_p0_cpp
+
+      - name: Validate fixed P0 vectors with installed C11 API
+        if: matrix.ccsdspack == 'v2.1.0'
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror \
+            -I/tmp -I/tmp/ccsdspack-install/include \
+            tools/validate_p0_c.c -L/tmp/ccsdspack-install/lib \
+            -lccsdspack_c -o /tmp/exn_p0_c
+          LD_LIBRARY_PATH=/tmp/ccsdspack-install/lib /tmp/exn_p0_c
 
       - name: Validate JSON mirrors
         run: |
@@ -69,6 +94,13 @@ jobs:
         run: |
           cat >/tmp/exn_header_check.c <<'EOF'
           #include "interfaces/mcu-rtos/exn_interfaces.h"
+          _Static_assert(EXN_ROUTE_OPTIONS_MASK == 1u, "proxy options");
+          _Static_assert(EXN_HEARTBEAT_DEFAULT_MS == 2000u, "heartbeat period");
+          _Static_assert(EXN_HEALTH_DEFAULT_MS == 10000u, "health period");
+          _Static_assert(EXN_MISSED_HEARTBEAT_DEFAULT == 3u, "stale limit");
+          _Static_assert(EXN_OFFLINE_DEFAULT_MS == 15000u, "offline deadline");
+          _Static_assert(EXN_UNIX_MS_UNAVAILABLE == UINT64_MAX, "time sentinel");
+          _Static_assert(EXN_VERIFY_FAILURE_INVALID_TC == 1u && EXN_VERIFY_FAILURE_REMOTE_TIMEOUT == 7u, "verification codes");
           int main(void) {
             unsigned char b[4] = {0};
             exn_be_put_u32(b, 0x12345678u);
