@@ -81,10 +81,12 @@ The TC acknowledgement flags are selected deliberately per command class as defi
 
 Use the standard housekeeping messages needed by EXN:
 
-- **TC[3,5]**: enable periodic housekeeping report generation;
-- **TC[3,6]**: disable periodic housekeeping report generation;
+- **TC[3,5]**: enable periodic housekeeping report generation (deferred, not supported in P0);
+- **TC[3,6]**: disable periodic housekeeping report generation (deferred, not supported in P0);
 - **TC[3,27]**: generate a one-shot housekeeping parameter report;
 - **TM[3,25]**: housekeeping parameter report.
+
+P0 uses OBC-controlled one-shot polling, not endpoint periodic generation controls (DEC-05). The reserved catalogue IDs are retained; their layouts will be defined separately before implementation.
 
 EXN uses predeclared structure IDs HEARTBEAT/HEALTH/SENSORS/LINKS rather than requiring Ground to create arbitrary report definitions in the first baseline.
 

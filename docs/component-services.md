@@ -189,7 +189,7 @@ The target uses:
 
 - `TC[3,27]` — generate one-shot HK report;
 - `TM[3,25]` — HK report;
-- `TC[3,5]` / `TC[3,6]` — enable/disable periodic HK generation.
+- `TC[3,5]` / `TC[3,6]` — reserved in the EXN catalogue for later enable/disable periodic HK generation; not supported in P0 (DEC-05). P0 uses OBC-controlled one-shot polling with `TC[3,27]`.
 
 Each endpoint exposes predeclared HK structure IDs.
 
@@ -212,7 +212,7 @@ Each endpoint exposes predeclared HK structure IDs.
 - last-error code;
 - restart/reset count.
 
-The OBC may poll or enable periodic heartbeat reports. Recommended integration defaults are **2 s heartbeat** and **10 s full health**, but these are runtime policy rather than wire constants.
+In P0 the OBC polls registered endpoints using one-shot HK; endpoint-generated periodic HK control is deferred (DEC-05). Later deployments may enable periodic heartbeat reports after their application contract is approved. Recommended integration defaults are **2 s heartbeat** and **10 s full health**, but these are runtime policy rather than wire constants.
 
 Endpoint installation/enablement is a **deployment configuration dimension**, not another value of the on-wire supervision state below. An endpoint that is deliberately absent (for example FPGA in the `obc_pi_ground_mvp` UART-only deployment) is not registered and is not polled, marked OFFLINE, recovered or counted as a heartbeat failure. A **configured/registered** endpoint that loses its link remains registered and is reported STALE/OFFLINE using the existing enum; firmware must never silently treat a runtime disconnect as de-provisioning. This distinction preserves the existing PUS-C identifiers and wire layouts. Absent-endpoint commands receive existing Service 1 failure semantics rather than indefinite waiting or fabricated success.
 
@@ -270,7 +270,7 @@ extension[extension_length]
 
 The extension is endpoint-defined and bounded by that endpoint ICD.
 
-`TC[3,27]` requests a predeclared `structure_id:u16`. Periodic-enable/disable messages reference the same structure ID and generation policy.
+`TC[3,27]` requests a predeclared `structure_id:u16`. Periodic-enable/disable message IDs are retained for later use; their application layout and generation policy are not defined for P0. A structurally valid, attributable TC[3,5] or TC[3,6] addressed to a P0 endpoint receives Service 1 acceptance failure `UNSUPPORTED_COMMAND`; do not parse an invented application layout or change scheduling.
 
 ### 5.4 Sensor registry
 
@@ -326,6 +326,8 @@ data[data_length]
 ```
 
 `data` is event-specific and bounded. Severity is carried by the Service 5 subtype, not duplicated in the event ID or payload.
+
+DEC-06: `event_unix_ms` records mission epoch time at event occurrence. When that time is UNSYNCED, INVALID or otherwise unavailable, encode `UINT64_MAX` (`0xFFFFFFFFFFFFFFFF`). Valid SYNCED/HOLDOVER occurrence times retain their epoch value; zero is a valid Unix-epoch time. This field is independent of the PUS-C TM timestamp at packet emission: a queued event may have unavailable occurrence time and valid emission time, or valid occurrence time and unavailable emission time. Do not retroactively timestamp an event after synchronization. Ground displays the sentinel as unknown, not as UTC or uptime, and preserves otherwise valid event content.
 
 ## 6. Monitoring and alarms
 
@@ -398,7 +400,7 @@ The normative PUS-C telemetry timestamp is six-octet CUC:
 - two octets fine fraction;
 - EXN epoch: Unix epoch, 1970-01-01T00:00:00Z.
 
-This provides finer wire resolution than the application-level millisecond clock while preserving straightforward conversion to `unix_ms`. Apply the status/zero-CUC rules in [Master ICD §2.2](ICD.md#22-telemetry-secondary-header): UNSYNCED and INVALID use all-zero CUC; SYNCED and HOLDOVER encode mission time. HK absolute timestamps use `UINT64_MAX` when unavailable at the recorded instant, not uptime or host wall time. HOLDOVER is an estimate, not proof of synchronization. Cached timestamps are not corrected retroactively.
+This provides finer wire resolution than the application-level millisecond clock while preserving straightforward conversion to `unix_ms`. Apply the status/zero-CUC rules in [Master ICD §2.2](ICD.md#22-telemetry-secondary-header): UNSYNCED and INVALID use all-zero CUC; SYNCED and HOLDOVER encode mission time. HK absolute timestamps and Service 5 `event_unix_ms` use `UINT64_MAX` when unavailable at the recorded instant, not uptime or host wall time. HOLDOVER is an estimate, not proof of synchronization. Cached timestamps are not corrected retroactively.
 
 ## 8. Function management and component recovery
 
@@ -938,7 +940,7 @@ The OBC maintains the latest valid HEARTBEAT, HEALTH, SENSORS and LINKS structur
 
 This cache is populated by normal spacecraft supervision independently of Ground requests. The OBC requests endpoint HK with `TC[3,27]`, consumes `TM[3,25]`, and updates each endpoint's cached sample and supervision state. See the [System-HK sequence](diagrams.md#1-system-housekeeping-snapshot).
 
-The OBC may use periodic endpoint-generated HK instead where configured, but the ownership rule is unchanged: the OBC decides the supervision cadence and owns the authoritative cache.
+P0 uses one-shot OBC polling exclusively. A later approved profile may use periodic endpoint-generated HK where configured, but the ownership rule is unchanged: the OBC decides the supervision cadence and owns the authoritative cache.
 
 A Ground `TC[3,128]` does **not** select components and does not normally cause immediate downstream polling. It asks the OBC to serialize its current spacecraft snapshot into `TM[3,129]`.
 

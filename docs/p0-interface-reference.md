@@ -192,6 +192,6 @@ Fixed prefix: 13 bytes.
 
 ## Deferred
 
-- Service 3 periodic enable/disable application layout not fully specified in current ICD; IDs retained, no invented layout.
+- DEC-05: periodic HK controls TC[3,5]/TC[3,6] are deferred; P0 uses OBC-controlled TC[3,27] polling. IDs retained, no P0 layouts.
 - Endpoint-specific SENSORS/LINKS and later services retain existing ICD and artifacts; only common service/subservice identity registry is migrated.
-- Event-specific IDs/data and invalid event_unix_ms policy remain endpoint ICD/central decision scope; no new allocation.
+- Event-specific IDs/data remain in endpoint ICDs; no new allocations. DEC-06 defines unavailable Service 5 occurrence time using EXN_UNIX_MS_UNAVAILABLE.

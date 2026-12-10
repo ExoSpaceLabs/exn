@@ -57,6 +57,18 @@ def check(v):
         expected = {e["apid"] for e in topology["endpoints"]
                     if e["name"] in profile["required_endpoints"]}
         assert set(apids) == expected
+    # Fixed DEC-06 cases: occurrence and emission clocks are independent.
+    event_times = {
+        "tm_event_boot_unsynced": 2**64-1,
+        "tm_event_queued_before_sync": 2**64-1,
+        "tm_event_valid_epoch_zero": 0,
+        "tm_event_valid_occurrence_invalid_emission": 1700000000000,
+    }
+    if v["name"] in event_times:
+        assert len(app) == 13
+        event_id, occurrence, source_state, length = struct.unpack(">HQBH", app)
+        assert event_id == 0x1001 and source_state == 2 and length == 0
+        assert occurrence == event_times[v["name"]], v["name"]
     if not tc and v["service"] == 1 and v["subservice"] == 2:
         assert len(app) == 8 and int.from_bytes(app[6:8], "big") == 0
 

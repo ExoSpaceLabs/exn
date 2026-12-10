@@ -221,7 +221,7 @@ GS telecommands use:
 - destination APID according to the direct hop;
 - acknowledgement flags from `../ICD.md`.
 
-GS decodes telemetry using `PUS:revC:TM` with the EXN six-octet CUC timestamp profile. For UNSYNCED/INVALID, require all-zero CUC and display time as unavailable rather than 1970-01-01. HOLDOVER is shown as estimated mission time; SYNCED as synchronized. Do not discard otherwise valid conforming verification, HK or event packets just because mission time is not yet synchronized.
+GS decodes telemetry using `PUS:revC:TM` with the EXN six-octet CUC timestamp profile. For UNSYNCED/INVALID, require all-zero CUC and display time as unavailable rather than 1970-01-01. HOLDOVER is shown as estimated mission time; SYNCED as synchronized. Do not discard otherwise valid conforming verification, HK or event packets just because mission time is not yet synchronized. For Service 5, display `event_unix_ms == UINT64_MAX` as unknown occurrence time independently of the PUS-C emission time/status; zero is a valid epoch value. P0 Ground shall not issue periodic HK controls TC[3,5]/TC[3,6]; OBC owns one-shot supervision polling.
 
 There is no GS Service 250 packet. Local daemon acknowledgements/status remain local IPC, while spacecraft request verification uses PUS Service 1.
 

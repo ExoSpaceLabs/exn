@@ -33,7 +33,8 @@
     {
       "name": "event_unix_ms",
       "type": "U64",
-      "bits": 64
+      "bits": 64,
+      "description": "Mission epoch time at occurrence; UINT64_MAX when unavailable (DEC-06). Independent of TM emission time/status; zero is a valid epoch value."
     },
     {
       "name": "source_state",

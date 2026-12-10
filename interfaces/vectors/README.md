@@ -1,6 +1,6 @@
 # P0 reference vectors
 
-`p0.json` contains fixed complete Space Packet hex vectors for PUS-C Service 1, one-shot HK, System HK, proxy-mask handling, startup timestamp states, bad CRC and truncated input. CRC values are fixed independently of the library; the reference decoder checks them using Python's CRC-16/CCITT calculation.
+`p0.json` contains fixed complete Space Packet hex vectors for PUS-C Service 1, one-shot HK, System HK, proxy-mask handling, startup timestamp states, Service 5 occurrence versus emission time (DEC-06), bad CRC and truncated input. CRC values are fixed independently of the library; the reference decoder checks them using Python's CRC-16/CCITT calculation.
 
 `library_valid` distinguishes malformed packets from structurally valid packets. `mission_policy_valid` evaluates only the proxy option mask and time-status rule. In particular a structurally valid TC for an absent target is still a valid packet; `expected_service1_failure` describes the OBC response required by the proposed ICD, not an observed response.
 
@@ -9,3 +9,5 @@
 Run independently: `python3 tools/validate_p0_vectors.py`.
 
 The P0 System HK fixture includes the two configured APIDs (OBC and PI-COMMS) with no cached structures; the configured Antenna is OFFLINE and not omitted. Startup sample/snapshot/recovery epoch timestamps are unavailable.
+
+DEC-06 fixtures use the existing OBC boot event ID `0x1001`, informative subtype, and an empty illustrative auxiliary body. They distinguish unsynchronized occurrence, queued pre-sync occurrence emitted after sync, valid epoch zero, and valid occurrence emitted with invalid current clock. No event-specific auxiliary contract is allocated by these fixtures.
