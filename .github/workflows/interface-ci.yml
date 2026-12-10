@@ -107,6 +107,13 @@ jobs:
           _Static_assert(sizeof(exn_system_hk_structure_prefix_t) == 8u, "exn_system_hk_structure_prefix_t wire size");
           _Static_assert(sizeof(exn_hk_report_prefix_t) == 10u, "exn_hk_report_prefix_t wire size");
           _Static_assert(sizeof(exn_set_mission_time_t) == 13u, "exn_set_mission_time_t wire size");
+          _Static_assert(sizeof(exn_p0_obc_health_extension_t) == 19u, "exn_p0_obc_health_extension_t wire size");
+          _Static_assert(sizeof(exn_p0_antenna_health_extension_t) == 32u, "exn_p0_antenna_health_extension_t wire size");
+          _Static_assert(sizeof(exn_p0_event_boot_t) == 4u, "exn_p0_event_boot_t wire size");
+          _Static_assert(sizeof(exn_p0_event_supervision_t) == 4u, "exn_p0_event_supervision_t wire size");
+          _Static_assert(sizeof(exn_p0_event_link_t) == 2u, "exn_p0_event_link_t wire size");
+          _Static_assert(sizeof(exn_p0_event_time_t) == 2u, "exn_p0_event_time_t wire size");
+          _Static_assert(EXN_TIME_SOURCE_GROUND == 1u, "Ground provenance");
           _Static_assert(EXN_ROUTE_OPTIONS_MASK == 1u, "proxy options");
           _Static_assert(EXN_HEARTBEAT_DEFAULT_MS == 2000u, "heartbeat period");
           _Static_assert(EXN_HEALTH_DEFAULT_MS == 10000u, "health period");

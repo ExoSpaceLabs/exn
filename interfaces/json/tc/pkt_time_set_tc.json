@@ -25,7 +25,8 @@
     {
       "name": "source",
       "type": "U8",
-      "bits": 8
+      "bits": 8,
+      "description": "Original time-source provenance: 0x01 Ground; other values reserved in P0. OBC preserves provenance when distributing."
     },
     {
       "name": "uncertainty_ms",
