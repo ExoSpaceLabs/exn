@@ -11,6 +11,9 @@ The normative specification hierarchy is:
 5. [`inter-node-links.md`](inter-node-links.md) — reference switchless Pi UART / KV260 USB CDC-ACM control, direct Pi↔KV260 Ethernet, Wi-Fi Ground link and failure behavior.
 6. [`hardware-sensors.md`](hardware-sensors.md) — normative sensor/health profiles for selected STM32H755, Raspberry Pi 5 and AMD Kria K26/KV260 hardware.
 7. Endpoint ICDs in this directory — endpoint-specific commands, fields, IDs, capabilities, states and payloads.
+8. [`p0-endpoints.md`](p0-endpoints.md) — approved P0 endpoint-specific HK, event and time contracts, with scope limited to OBC and PI-COMMS.
+
+For P0, also consult the [decision register](../decisions.md), [generated interface reference](../p0-interface-reference.md) and [acceptance checklist](../p0-acceptance.md).
 
 ## Endpoint ICDs
 
@@ -40,6 +43,4 @@ Do not infer a new component/APID from internal cores, tasks or router daemons. 
 
 ## Interface artifacts
 
-Files under `../../interfaces/` are machine-readable/shared artifacts that must agree with this ICD. They are not an independent source of mission semantics.
-
-The long-term goal is to generate or cross-validate those artifacts from a single machine-readable representation of the normative ICD.
+For migrated P0 numeric definitions and layouts, [`../../interfaces/model/p0.json`](../../interfaces/model/p0.json) is authoritative under DEC-01; the operational ICD remains authoritative for semantics and unmigrated definitions. The [generator and committed outputs](../../interfaces/model/README.md) are checked in CI, with independent golden vectors. Full later-profile migration remains outstanding. Do not edit generated artifacts directly or resolve model/ICD discrepancies locally.

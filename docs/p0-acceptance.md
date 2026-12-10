@@ -4,6 +4,8 @@ Scope: deployed Ground -> PI-COMMS -> exn-linkd -> STM32 CM7 OBC, the obc_pi_gro
 
 ## Central host contract
 
+Reference baseline `96e8cf2e4b1696488e259adc81a2bee379ec66b7` was promoted in [PR #26](https://github.com/ExoSpaceLabs/exn/pull/26). Recorded host evidence: [develop CI](https://github.com/ExoSpaceLabs/exn/actions/runs/48579038188), [promotion CI](https://github.com/ExoSpaceLabs/exn/actions/runs/48579658013), [main CI](https://github.com/ExoSpaceLabs/exn/actions/runs/48580209808). These runs passed both library profiles. The checklist below is reusable for future candidates and actual component campaigns; it is not a physical PASS record.
+
 - [ ] Exact candidate Interface CI on CCSDSPack v2.0.0 C++ and v2.1.0 C/C++ passes, including deterministic regeneration, independently fixed packet bytes, topology, layout and policy example tests.
 - [ ] Record exact central commit consumed by each implementation, dependency tags and any approved deployment overrides.
 
@@ -29,4 +31,4 @@ Scope: deployed Ground -> PI-COMMS -> exn-linkd -> STM32 CM7 OBC, the obc_pi_gro
 
 For each test record PASS/FAIL/NOT RUN, exact component and central SHAs, hardware/firmware and dependency versions, deployment manifest and configuration, commands, captures/logs, measurements and unresolved failures. Bound queue and frame allocations, actual stack high water and ISR/task latency must be measured on the target. Central host checks do not prove MCU execution, wire delivery or real clock accuracy.
 
-Tracking: [central #19](https://github.com/ExoSpaceLabs/exn/issues/19), [central #6](https://github.com/ExoSpaceLabs/exn/issues/6), [OBC #13](https://github.com/ExoSpaceLabs/exn-mcu-rtos/issues/13), [Pi #2](https://github.com/ExoSpaceLabs/exn-pi-cam/issues/2), [Pi #3](https://github.com/ExoSpaceLabs/exn-pi-cam/issues/3).
+Tracking: [central #19](https://github.com/ExoSpaceLabs/exn/issues/19), [central #6](https://github.com/ExoSpaceLabs/exn/issues/6), [OBC #13](https://github.com/ExoSpaceLabs/exn-mcu-rtos/issues/13), [Pi #2](https://github.com/ExoSpaceLabs/exn-pi-cam/issues/2), [Pi #3](https://github.com/ExoSpaceLabs/exn-pi-cam/issues/3), [GS #8](https://github.com/ExoSpaceLabs/exn-gs/issues/8), [GS #9](https://github.com/ExoSpaceLabs/exn-gs/issues/9).

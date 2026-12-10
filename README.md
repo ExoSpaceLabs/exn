@@ -57,9 +57,13 @@ See [system architecture](docs/architecture.md) for the physical deployment, aut
 
 **Bulk payload bytes do not have to pass through the OBC.** Camera can capture an image, the FPGA can process it, and the chosen product can reach Ground through the Antenna service. The OBC decides *what* may be transferred and *where*, while the producing endpoint and Antenna move the bulk bytes.
 
-**Housekeeping is spacecraft-wide.** The OBC maintains a cache of its own and subordinate endpoints' heartbeat, health and sensor telemetry, supervises missing devices, and records recovery decisions. Ground requests one System-HK snapshot with `TC[3,128]` and receives `TM[3,129]`; detailed operational flows are in [sequence diagrams](docs/diagrams.md).
+**Housekeeping is spacecraft-wide.** The OBC maintains a cache of its own and registered subordinate endpoints' heartbeat and health telemetry (additional sensor structures are later-profile features), supervises missing devices, and records recovery decisions. Ground requests one System-HK snapshot with `TC[3,128]` and receives `TM[3,129]`; detailed operational flows are in [sequence diagrams](docs/diagrams.md).
 
 **Mission interfaces use PUS Revision C.** Standard services handle verification, HK, events, time, monitoring and runtime parameters. Mission-specific services handle Camera configuration/acquisition, processing jobs, payload objects and software management. The [service profile](docs/services.md) defines their meaning and where they run. Its [high-level service map](docs/services.md#6-service-deployment-map) provides the service-by-endpoint view without crowding this introduction.
+
+## P0 implementation baseline
+
+The approved central P0 contract (DEC-01–17) was promoted to main in [PR #26](https://github.com/ExoSpaceLabs/exn/pull/26). Downstream implementation pins [interface revision `96e8cf2`](https://github.com/ExoSpaceLabs/exn/tree/96e8cf2e4b1696488e259adc81a2bee379ec66b7). The promotion tree passed host CI on both CCSDSPack release profiles; physical integration is not yet qualified. Follow the [P0 acceptance checklist](docs/p0-acceptance.md) and [implementation roadmap #19](https://github.com/ExoSpaceLabs/exn/issues/19). Do not introduce independent mission wire definitions in component repositories.
 
 ## Documentation guide
 
