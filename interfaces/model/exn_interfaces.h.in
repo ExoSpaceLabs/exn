@@ -1,0 +1,356 @@
+#ifndef EXN_INTERFACES_H
+#define EXN_INTERFACES_H
+
+/*
+ * EXN mission interface constants.
+ * Generated from interfaces/model/p0.json and exn_interfaces.h.in.
+ * Do not edit the generated header. Non-P0 definitions remain in the template.
+ *
+ * Active profile:
+ *  - CCSDS Space Packet version 0
+ *  - ECSS PUS Revision C
+ *  - PUS-C source/destination identifiers: 16 bits
+ *  - CRC-16/CCITT-FALSE
+ *  - big-endian mission Application Data
+ */
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+@MACROS:ack@
+
+@ENUM:exn_apid_t@
+
+@ENUM:exn_pus_id_t@
+
+@ENUM:exn_service_t@
+
+@ENUM:exn_subservice_t@
+
+typedef enum {
+  EXN_FUNCTION_CLEAR_FAULTS          = 0x0001u,
+  EXN_FUNCTION_REINITIALIZE          = 0x0002u,
+  EXN_FUNCTION_REBOOT_NODE           = 0x0003u,
+  EXN_FUNCTION_ENTER_IDLE            = 0x0004u,
+  EXN_FUNCTION_LEAVE_IDLE            = 0x0005u,
+  EXN_FUNCTION_CREATE_DIAGNOSTIC_LOG = 0x0006u,
+
+  EXN_FUNCTION_PI_RESTART_CAMERA     = 0x0101u,
+  EXN_FUNCTION_PI_RESTART_ANTENNA    = 0x0102u,
+  EXN_FUNCTION_PI_RESTART_MISSION    = 0x0103u,
+  EXN_FUNCTION_PI_REBOOT             = 0x0104u,
+  EXN_FUNCTION_PI_SHUTDOWN           = 0x0105u
+} exn_function_id_t;
+
+typedef enum {
+  EXN_VALUE_BOOL   = 1u,
+  EXN_VALUE_U8     = 2u,
+  EXN_VALUE_U16    = 3u,
+  EXN_VALUE_U32    = 4u,
+  EXN_VALUE_U64    = 5u,
+  EXN_VALUE_I16    = 6u,
+  EXN_VALUE_I32    = 7u,
+  EXN_VALUE_F32    = 8u,
+  EXN_VALUE_STRING = 9u,
+  EXN_VALUE_BYTES  = 10u
+} exn_value_type_t;
+
+#define EXN_CAM_SCOPE_SENSOR_OUTPUT  (1u << 0)
+#define EXN_CAM_SCOPE_EXPOSURE_GAIN  (1u << 1)
+#define EXN_CAM_SCOPE_COLOR_WB       (1u << 2)
+#define EXN_CAM_SCOPE_FOCUS          (1u << 3)
+#define EXN_CAM_SCOPE_ISP_HDR        (1u << 4)
+#define EXN_CAM_SCOPE_ENCODING       (1u << 5)
+#define EXN_CAM_SCOPE_ALL            0xFFFFu
+
+#define EXN_CAM_CONFIG_MAX_ENTRIES    64u
+#define EXN_CAM_CONFIG_MAX_VALUE_SIZE 32u
+
+#define EXN_CAM_CONFIG_VALIDATE_ONLY    (1u << 0)
+#define EXN_CAM_CONFIG_DEFER_UNTIL_IDLE (1u << 1)
+#define EXN_CAM_CONFIG_REQUIRE_EXACT    (1u << 2)
+
+#define EXN_CAM_ACQ_USE_CURRENT_FOCUS         (1u << 0)
+#define EXN_CAM_ACQ_FAIL_IF_PRODUCT_UNAVAILABLE (1u << 1)
+#define EXN_CAM_ACQ_KEEP_PARTIAL_PRODUCTS     (1u << 2)
+
+typedef enum {
+  EXN_CAM_CONFIG_OK                          = 0u,
+  EXN_CAM_CONFIG_UNSUPPORTED                 = 1u,
+  EXN_CAM_CONFIG_UNAVAILABLE_IN_CURRENT_MODE = 2u,
+  EXN_CAM_CONFIG_READ_ONLY                   = 3u,
+  EXN_CAM_CONFIG_INVALID                     = 4u
+} exn_camera_config_status_t;
+
+typedef enum {
+  EXN_CAM_SENSOR_MODE              = 0x0001u,
+  EXN_CAM_OUTPUT_WIDTH             = 0x0002u,
+  EXN_CAM_OUTPUT_HEIGHT            = 0x0003u,
+  EXN_CAM_OUTPUT_PIXEL_FORMAT      = 0x0004u,
+  EXN_CAM_FRAME_RATE               = 0x0005u,
+  EXN_CAM_CROP_X                   = 0x0006u,
+  EXN_CAM_CROP_Y                   = 0x0007u,
+  EXN_CAM_CROP_W                   = 0x0008u,
+  EXN_CAM_CROP_H                   = 0x0009u,
+  EXN_CAM_HFLIP                    = 0x000Au,
+  EXN_CAM_VFLIP                    = 0x000Bu,
+
+  EXN_CAM_AE_ENABLE                = 0x0100u,
+  EXN_CAM_EXPOSURE_US              = 0x0101u,
+  EXN_CAM_ANALOGUE_GAIN            = 0x0102u,
+  EXN_CAM_EXPOSURE_COMPENSATION_EV = 0x0103u,
+  EXN_CAM_METERING_MODE            = 0x0104u,
+  EXN_CAM_EXPOSURE_MODE            = 0x0105u,
+
+  EXN_CAM_AWB_ENABLE               = 0x0200u,
+  EXN_CAM_AWB_MODE                 = 0x0201u,
+  EXN_CAM_AWB_RED_GAIN             = 0x0202u,
+  EXN_CAM_AWB_BLUE_GAIN            = 0x0203u,
+
+  EXN_CAM_AF_MODE                  = 0x0300u,
+  EXN_CAM_AF_RANGE                 = 0x0302u,
+  EXN_CAM_AF_SPEED                 = 0x0303u,
+  EXN_CAM_LENS_POSITION_DIOPTRES   = 0x0304u,
+  EXN_CAM_AF_WINDOW_X              = 0x0305u,
+  EXN_CAM_AF_WINDOW_Y              = 0x0306u,
+  EXN_CAM_AF_WINDOW_W              = 0x0307u,
+  EXN_CAM_AF_WINDOW_H              = 0x0308u,
+
+  EXN_CAM_HDR_ENABLE               = 0x0400u,
+  EXN_CAM_BRIGHTNESS               = 0x0401u,
+  EXN_CAM_CONTRAST                 = 0x0402u,
+  EXN_CAM_SATURATION               = 0x0403u,
+  EXN_CAM_SHARPNESS                = 0x0404u,
+  EXN_CAM_DENOISE_MODE             = 0x0405u,
+
+  EXN_CAM_JPEG_QUALITY             = 0x0500u,
+  EXN_CAM_THUMBNAIL_ENABLE         = 0x0501u,
+  EXN_CAM_THUMBNAIL_MAX_WIDTH      = 0x0502u
+} exn_camera_control_id_t;
+
+#define EXN_CAM_PARAM_STORAGE_RETENTION_COUNT      0x1001u
+#define EXN_CAM_PARAM_STORAGE_MINIMUM_FREE_BYTES   0x1002u
+#define EXN_CAM_PARAM_CATALOG_MAX_ENTRIES_PER_REPORT 0x1003u
+
+@ENUM:exn_route_target_t@
+
+@MACROS:policy@
+
+@ENUM:exn_verification_failure_code_t@
+
+@ENUM:exn_hk_structure_t@
+
+typedef enum {
+  EXN_HW_STM32H755_NUCLEO = 0x0001u,
+  EXN_HW_RPI5             = 0x0101u,
+  EXN_HW_KRIA_K26         = 0x0201u,
+  EXN_HW_KRIA_KV260       = 0x0202u
+} exn_hardware_profile_t;
+
+typedef enum {
+  EXN_SENSOR_OBC_MCU_JUNCTION_TEMP = 0x0101u,
+  EXN_SENSOR_OBC_VDDA_ESTIMATE     = 0x0102u,
+  EXN_SENSOR_OBC_VBAT              = 0x0103u,
+
+  EXN_SENSOR_PI5_SOC_TEMP          = 0x1101u,
+  EXN_SENSOR_PI5_EXT5V             = 0x1102u,
+  EXN_SENSOR_PI5_CORE_VOLTAGE      = 0x1103u,
+
+  EXN_SENSOR_K26_JUNCTION_TEMP     = 0x2101u,
+  EXN_SENSOR_K26_PS_0V85           = 0x2110u,
+  EXN_SENSOR_K26_PS_1V80           = 0x2111u,
+  EXN_SENSOR_K26_PL_0V72           = 0x2120u,
+  EXN_SENSOR_K26_PL_1V80           = 0x2121u,
+  EXN_SENSOR_K26_PL_0V85           = 0x2122u,
+
+  EXN_SENSOR_KV260_SOM_5V_VOLTAGE = 0x2180u,
+  EXN_SENSOR_KV260_SOM_5V_CURRENT = 0x2181u,
+  EXN_SENSOR_KV260_SOM_5V_POWER   = 0x2182u
+} exn_sensor_id_t;
+
+typedef enum {
+  EXN_SENSOR_VALID       = 0u,
+  EXN_SENSOR_UNAVAILABLE = 1u,
+  EXN_SENSOR_STALE       = 2u,
+  EXN_SENSOR_FAULT       = 3u
+} exn_sensor_status_t;
+
+typedef enum {
+  EXN_ALARM_NORMAL    = 0u,
+  EXN_ALARM_WARN_LOW  = 1u,
+  EXN_ALARM_WARN_HIGH = 2u,
+  EXN_ALARM_CRIT_LOW  = 3u,
+  EXN_ALARM_CRIT_HIGH = 4u
+} exn_sensor_alarm_t;
+
+#define EXN_PI_HEALTH_UNDERVOLTAGE_NOW       (1u << 0)
+#define EXN_PI_HEALTH_FREQ_CAPPED_NOW        (1u << 1)
+#define EXN_PI_HEALTH_THROTTLED_NOW          (1u << 2)
+#define EXN_PI_HEALTH_SOFT_TEMP_LIMIT_NOW    (1u << 3)
+#define EXN_PI_HEALTH_UNDERVOLTAGE_OCCURRED  (1u << 16)
+#define EXN_PI_HEALTH_FREQ_CAPPED_OCCURRED   (1u << 17)
+#define EXN_PI_HEALTH_THROTTLED_OCCURRED     (1u << 18)
+#define EXN_PI_HEALTH_SOFT_TEMP_OCCURRED     (1u << 19)
+
+@ENUM:exn_endpoint_state_t@
+
+@ENUM:exn_supervision_state_t@
+
+@ENUM:exn_recovery_state_t@
+
+@ENUM:exn_recovery_reason_t@
+
+@ENUM:exn_recovery_action_t@
+
+@ENUM:exn_recovery_result_t@
+
+@MACROS:recovery@
+
+@ENUM:exn_system_hk_status_t@
+
+@ENUM:exn_time_state_t@
+
+typedef enum {
+  EXN_OBJECT_CAPTURED_IMAGE  = 0x0001u,
+  EXN_OBJECT_DERIVED_IMAGE   = 0x0002u,
+  EXN_OBJECT_PROCESSING_MASK = 0x0003u,
+  EXN_OBJECT_RESULT_BLOB     = 0x0004u,
+  EXN_OBJECT_THUMBNAIL       = 0x0005u,
+  EXN_OBJECT_UPDATE_PACKAGE  = 0x0010u,
+  EXN_OBJECT_DIAGNOSTIC_LOG  = 0x0020u,
+  EXN_OBJECT_OPAQUE          = 0x7FFFu
+} exn_object_type_t;
+
+typedef enum {
+  EXN_FORMAT_SENSOR_RAW = 0x0001u,
+  EXN_FORMAT_DNG        = 0x0002u,
+  EXN_FORMAT_TIFF       = 0x0003u,
+  EXN_FORMAT_JPEG       = 0x0004u,
+  EXN_FORMAT_PNG        = 0x0005u,
+  EXN_FORMAT_BINARY     = 0x0006u,
+  EXN_FORMAT_CBOR       = 0x0007u,
+  EXN_FORMAT_JSON       = 0x0008u
+} exn_object_format_t;
+
+static inline void exn_be_put_u16(uint8_t *p, uint16_t v) {
+  p[0] = (uint8_t)(v >> 8); p[1] = (uint8_t)v;
+}
+static inline void exn_be_put_u32(uint8_t *p, uint32_t v) {
+  p[0] = (uint8_t)(v >> 24); p[1] = (uint8_t)(v >> 16);
+  p[2] = (uint8_t)(v >> 8); p[3] = (uint8_t)v;
+}
+static inline void exn_be_put_u64(uint8_t *p, uint64_t v) {
+  exn_be_put_u32(p, (uint32_t)(v >> 32));
+  exn_be_put_u32(p + 4, (uint32_t)v);
+}
+static inline uint16_t exn_be_get_u16(const uint8_t *p) {
+  return (uint16_t)((((uint16_t)p[0]) << 8) | p[1]);
+}
+static inline uint32_t exn_be_get_u32(const uint8_t *p) {
+  return (((uint32_t)p[0]) << 24) | (((uint32_t)p[1]) << 16)
+       | (((uint32_t)p[2]) << 8) | p[3];
+}
+static inline uint64_t exn_be_get_u64(const uint8_t *p) {
+  return (((uint64_t)exn_be_get_u32(p)) << 32) | exn_be_get_u32(p + 4);
+}
+
+/* Fixed prefixes only. Variable-length bodies are encoded explicitly. */
+#if defined(__GNUC__)
+#define EXN_PACKED __attribute__((packed))
+#else
+#define EXN_PACKED
+#endif
+
+@STRUCT:request_id@
+
+@STRUCT:verification_failure@
+
+@STRUCT:route_envelope@
+
+/* TC[3,128] System HK Request has no Application Data. */
+
+@STRUCT:system_hk@
+
+@STRUCT:system_hk_endpoint@
+
+@STRUCT:system_hk_structure@
+
+@STRUCT:hk_report@
+
+typedef struct EXN_PACKED {
+  uint8_t hardware_profile_id_be[2];
+  uint8_t count_be[2];
+} exn_sensors_report_prefix_t;
+
+@STRUCT:set_mission_time@
+
+typedef struct EXN_PACKED {
+  uint8_t acquisition_id_be[4];
+  uint8_t mode;
+  uint8_t count_be[2];
+  uint8_t interval_ms_be[4];
+  uint8_t duration_ms_be[4];
+  uint8_t product_mask_be[2];
+  uint8_t flags_be[2];
+} exn_camera_start_t;
+
+typedef struct EXN_PACKED {
+  uint8_t flags_be[2];
+  uint8_t count_be[2];
+} exn_camera_set_configuration_prefix_t;
+
+typedef struct EXN_PACKED {
+  uint8_t control_id_be[2];
+  uint8_t value_type;
+  uint8_t value_length_be[2];
+} exn_camera_configuration_entry_prefix_t;
+
+typedef struct EXN_PACKED {
+  uint8_t scope_mask_be[2];
+} exn_camera_get_configuration_t;
+
+typedef struct EXN_PACKED {
+  uint8_t configuration_revision_be[4];
+  uint8_t scope_mask_be[2];
+  uint8_t count_be[2];
+} exn_camera_configuration_report_prefix_t;
+
+typedef struct EXN_PACKED {
+  uint8_t control_id_be[2];
+  uint8_t status;
+  uint8_t value_type;
+  uint8_t value_length_be[2];
+} exn_camera_configuration_report_entry_prefix_t;
+
+typedef struct EXN_PACKED {
+  uint8_t transfer_id_be[4];
+  uint8_t object_id_be[8];
+  uint8_t destination_apid_be[2];
+  uint8_t chunk_size_be[2];
+  uint8_t flags_be[2];
+} exn_object_transfer_start_t;
+
+typedef struct EXN_PACKED {
+  uint8_t transfer_id_be[4];
+  uint8_t object_id_be[8];
+  uint8_t offset_be[8];
+  uint8_t data_length_be[2];
+} exn_object_chunk_prefix_t;
+
+typedef struct EXN_PACKED {
+  uint8_t job_id_be[4];
+  uint8_t operation_id_be[2];
+  uint8_t input_object_id_be[8];
+  uint8_t parameter_set_id_be[2];
+  uint8_t destination_count;
+  /* followed by destination_apid[destination_count]:u16 and flags:u16 */
+} exn_processing_job_prefix_t;
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* EXN_INTERFACES_H */

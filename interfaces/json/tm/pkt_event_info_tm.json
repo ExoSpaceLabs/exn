@@ -1,0 +1,55 @@
+{
+  "name": "pkt_event_info_tm",
+  "packetErrorControl": "crc16",
+  "primaryHeader": {
+    "version": 0,
+    "type": "TM",
+    "apid": 256,
+    "apidPolicy": "producer",
+    "secHdrFlag": 1,
+    "seqFlags": "UNSEG"
+  },
+  "pusHeader": {
+    "selector": "PUS:revC:TM",
+    "service": 5,
+    "subservice": 1,
+    "messageTypeCounter": 0,
+    "timeReferenceStatus": 0,
+    "destinationId": 16,
+    "time": {
+      "format": "CUC",
+      "epoch": "agency-defined:unix",
+      "pField": "implicit",
+      "coarseOctets": 4,
+      "fineOctets": 2
+    }
+  },
+  "appData": [
+    {
+      "name": "event_id",
+      "type": "U16",
+      "bits": 16
+    },
+    {
+      "name": "event_unix_ms",
+      "type": "U64",
+      "bits": 64
+    },
+    {
+      "name": "source_state",
+      "type": "U8",
+      "bits": 8
+    },
+    {
+      "name": "data_length",
+      "type": "U16",
+      "bits": 16
+    },
+    {
+      "name": "data",
+      "type": "BYTES",
+      "lengthFrom": "data_length"
+    }
+  ],
+  "notes": "Example OBC -> Ground template; producer and destination vary by event. Capacity is a tooling setting, not a normative event data limit."
+}
