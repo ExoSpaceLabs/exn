@@ -18,6 +18,7 @@ For migrated P0 definitions, edit interfaces/model/p0.json and the corresponding
 python3 tools/generate_interfaces.py
 python3 tools/generate_interfaces.py --check
 python3 -m unittest discover -s tools -p 'test_interface_generator.py' -v
+python3 -m unittest discover -s tools -p 'test_p0_runtime_policy.py' -v
 python3 tools/validate_p0_vectors.py
 python3 tools/validate_reference_topology.py
 ```
