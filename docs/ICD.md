@@ -28,7 +28,7 @@ The reference **physical** topology uses a Pi UART control link and a PL-indepen
 EXN uses one normative packet profile for all new and maintained components:
 
 - CCSDS Space Packet Protocol, Packet Version Number `0`;
-- CCSDSPack **v2.0.0**, the latest released CCSDSPack baseline;
+- CCSDSPack **v2.1.0** is the selected released C11 packet core for new OBC integration; existing Ground/HIL C++ consumers retain their tested v2.0.0 pin until separately validated. The EXN wire profile is identical across those consumers;
 - **ECSS PUS Revision C** TC/TM secondary headers;
 - CRC-16/CCITT-FALSE packet error control;
 - big-endian mission Application Data;
@@ -172,7 +172,7 @@ EXN defines the four time-reference-status values currently used:
 | 2 | HOLDOVER |
 | 3 | INVALID |
 
-Other values are reserved.
+Other values are reserved. For `UNSYNCED` (0) or `INVALID` (3), all six CUC time octets shall be zero; the status, not the numeric value alone, determines validity. `SYNCED` (1) carries valid mission time; `HOLDOVER` (2) carries the locally extrapolated last synchronized mission time, with degraded confidence. If extrapolation is no longer trustworthy or representable, use `INVALID` with zero CUC. A receiver shall not render UNSYNCED/INVALID timestamps as UTC or treat them as valid Unix epoch samples. A nonzero CUC value with either invalid status violates this profile. A structurally valid packet with a conforming invalid timestamp remains usable for verification, events and HK.
 
 ### 2.3 Time representation
 
@@ -183,7 +183,7 @@ Application logic uses:
 - `monotonic_ms:uint64` for timers and elapsed time;
 - `unix_ms:uint64` for synchronized mission time.
 
-PUS-C telemetry carries the six-octet CUC timestamp defined above. Endpoint application code shall derive that timestamp from its synchronized mission-time state; filesystem or host wall-clock timestamps are not mission authority.
+PUS-C telemetry carries the six-octet CUC timestamp defined above. Endpoint application code shall derive it from its mission-time state; filesystem or host wall-clock timestamps and uptime are not mission authority. Absolute HK timestamps (`sample_unix_ms`, `snapshot_unix_ms`, `last_recovery_unix_ms`) use `UINT64_MAX` when unavailable or invalid at the instant recorded; zero remains a valid Unix-epoch value. Cached samples retain their original timestamp and are never retroactively assigned an epoch when synchronization arrives. See the [common time contract](component-services.md#7-time-model).
 
 ### 2.4 Service-definition clarity requirement
 
@@ -222,9 +222,9 @@ The proxy preamble is exactly four octets and is used on GS-originated TCs that 
 |---|---|---:|---|
 | `transactionId` | uint16 | 16 | Correlation ID, `1..65535`; `0` reserved |
 | `target` | uint8 | 8 | `1=PI-CAM`, `2=FPGA-AI`, `3=PI-COMMS/Antenna`, `4=PI-MGMT` |
-| `options` | uint8 | 8 | bit0 mirror response to GS; bit1 mirror to peer; remaining bits zero |
+| `options` | uint8 | 8 | bit0 mirror target response to GS; bits 1–7 reserved and shall be zero |
 
-The preamble is not part of the downstream packet. MCU removes it before re-issuing the command.
+The preamble is not part of the downstream packet. MCU removes it before re-issuing the command. Valid `options` values are `0x00` and `0x01` only; reject other values before forwarding using Service 1 `INVALID_TC`. A clear bit 0 disables optional target-response mirroring, not verification of the original Ground TC. Peer delivery is governed by the relevant service's explicit destination/transfer policy, not a second proxy flag.
 
 ### 3.2 Direct MCU services
 

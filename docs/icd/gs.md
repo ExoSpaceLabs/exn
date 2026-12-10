@@ -74,6 +74,8 @@ sequenceDiagram
   EP-->>OBC: PUS Service 1 verification / result
 ```
 
+Only `0x00` and `0x01` are valid proxy option values. Reserved bits shall be zero; the OBC rejects invalid options before forwarding using common Service 1 `INVALID_TC`. Bit 0 controls optional target-response mirroring only; original TC verification is independent.
+
 The OBC tracks the relationship between the original Ground request and the downstream request. PUS Service 1 verifies each actual TC hop; `transaction_id` exists only for the OBC's end-to-end routed-operation bookkeeping.
 
 OBC-local requests do not carry this envelope.
@@ -152,6 +154,10 @@ Every registered spacecraft endpoint appears in the report, including the OBC it
 | 1 | `DEGRADED` — at least one endpoint is stale/offline/error, but the OBC can provide a coherent snapshot |
 | 2 | `ERROR` — the OBC could not construct a coherent spacecraft snapshot |
 
+Ground shall load the active deployment manifest described in [the reference link ICD](inter-node-links.md#integration-deployment-profiles-and-priorities) and distinguish uninstalled endpoints from configured endpoints. Without a trusted matching manifest, omitted endpoints are of unknown deployment status; never infer OFFLINE solely from omission. A configured endpoint missing from a coherent snapshot is a manifest/snapshot inconsistency, not an ordinary OFFLINE report.
+
+`snapshot_unix_ms` and `last_recovery_unix_ms` use `UINT64_MAX` when unavailable at the recorded instant (including no recovery yet). Cached blocks retain original sample values. Display unavailable times as unknown and use monotonic age and supervision state for freshness.
+
 A stale/offline endpoint is **not omitted**. Its entry remains present with the OBC supervision state, last cached HK blocks and recovery summary. Ground can therefore distinguish:
 
 - the endpoint's last self-reported state;
@@ -215,7 +221,7 @@ GS telecommands use:
 - destination APID according to the direct hop;
 - acknowledgement flags from `../ICD.md`.
 
-GS decodes telemetry using `PUS:revC:TM` with the EXN six-octet CUC timestamp profile.
+GS decodes telemetry using `PUS:revC:TM` with the EXN six-octet CUC timestamp profile. For UNSYNCED/INVALID, require all-zero CUC and display time as unavailable rather than 1970-01-01. HOLDOVER is shown as estimated mission time; SYNCED as synchronized. Do not discard otherwise valid conforming verification, HK or event packets just because mission time is not yet synchronized.
 
 There is no GS Service 250 packet. Local daemon acknowledgements/status remain local IPC, while spacecraft request verification uses PUS Service 1.
 

@@ -2,6 +2,12 @@
 
 This document records system, structural, interface-definition, and architecture-documentation changes.
 
+## 2026-12-10
+
+- Propose consistent Ground-proxy options, heartbeat policy, common Service 1 failure codes, startup time validity and Ground deployment-manifest provisioning for P0.
+- Select released CCSDSPack v2.1.0 for OBC C11 adoption; retain current GS/HIL pin and validate templates against both versions in interface CI.
+- Record HardRT 0.6.0 as OBC adoption candidate; component validation remains outstanding.
+
 ## 2026-10-13
 
 - Define a switchless inter-device topology: secured PC/GS Wi-Fi via PI-COMMS, STM32↔Pi 3.3 V UART, STM32 CN13 USB CDC device ↔ KV260 PS USB-A host, and direct Pi↔KV260 Gigabit Ethernet for image objects.

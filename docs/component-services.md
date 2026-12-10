@@ -147,7 +147,20 @@ failure_data_length:u16
 failure_data[failure_data_length]
 ```
 
-`failure_code` values are allocated by the endpoint ICD/event/error dictionary. `failure_data` is bounded auxiliary information specific to that code and may be empty.
+`failure_code` is a stable EXN Service 1 namespace, distinct from generic operation result codes, event IDs and implementation-local error values. All endpoints use the following common codes for the corresponding conditions; additional allocations require the central ICD.
+
+| Value | Name | Condition |
+|---:|---|---|
+| `0x0001` | `INVALID_TC` | Structurally valid, attributable TC with invalid application data, reserved proxy option, invalid parameter or invalid correlation field |
+| `0x0002` | `UNSUPPORTED_COMMAND` | Unsupported service/subservice or operation |
+| `0x0003` | `TARGET_NOT_CONFIGURED` | Target deliberately absent or disabled in the active deployment |
+| `0x0004` | `NOT_AUTHORIZED` | Attributable TC from a recognized issuer rejected by authorization policy |
+| `0x0005` | `RESOURCE_EXHAUSTED` | Bounded admission resource unavailable |
+| `0x0006` | `LINK_UNAVAILABLE` | Configured target cannot be reached through its selected link |
+| `0x0007` | `REMOTE_TIMEOUT` | Admitted operation exceeds its downstream response deadline |
+| `0x0008` | `INTERNAL_ERROR` | Other local execution failure not represented by the preceding codes |
+
+`0x0000` is reserved for this failure namespace; other unallocated values are reserved. For these common codes in P0, `failure_data_length` is zero and no auxiliary octets follow. The report uses the failed stage (acceptance before admission, start/progress/completion after admission as applicable); a failed request never receives a fabricated success. Failures are reported even when the corresponding success ACK flag is clear, if the request can safely be attributed and a reply route exists. Bad COBS/framing, invalid declared packet length, CRC failure, invalid PUS header, or an unrecognized/untrustworthy source identity shall be dropped without execution or a Service 1 reply; increment local diagnostics. A transport outage must not cause unbounded reply retries.
 
 The PUS-C TM Destination ID of the verification report identifies the issuer of the verified TC. Thus an OBC->Camera TC is verified by a PI-CAM TM[1,x] addressed to PUS ID `0x0001`; a Ground->OBC TC is verified by an OBC TM[1,x] addressed to `0x0010`.
 
@@ -199,7 +212,7 @@ Each endpoint exposes predeclared HK structure IDs.
 - last-error code;
 - restart/reset count.
 
-The OBC may poll or enable periodic heartbeat reports. Recommended integration defaults are **1 s heartbeat** and **10 s full health**, but these are runtime policy rather than wire constants.
+The OBC may poll or enable periodic heartbeat reports. Recommended integration defaults are **2 s heartbeat** and **10 s full health**, but these are runtime policy rather than wire constants.
 
 Endpoint installation/enablement is a **deployment configuration dimension**, not another value of the on-wire supervision state below. An endpoint that is deliberately absent (for example FPGA in the `obc_pi_ground_mvp` UART-only deployment) is not registered and is not polled, marked OFFLINE, recovered or counted as a heartbeat failure. A **configured/registered** endpoint that loses its link remains registered and is reported STALE/OFFLINE using the existing enum; firmware must never silently treat a runtime disconnect as de-provisioning. This distinction preserves the existing PUS-C identifiers and wire layouts. Absent-endpoint commands receive existing Service 1 failure semantics rather than indefinite waiting or fabricated success.
 
@@ -217,7 +230,7 @@ An endpoint may therefore have last reported `endpoint_state=READY` while the OB
 
 The OBC continuously refreshes its HK cache according to Service 20 supervision policy. Ground System-HK requests do not normally trigger a new cascade of endpoint requests.
 
-Three consecutive missing heartbeat intervals are the integration default for transition from `OK` to `STALE`. `offline_after_ms` then controls transition to `OFFLINE`. If `auto_recovery_enable` is set and the endpoint remains unavailable for `recovery_after_ms`, the OBC may trigger the endpoint's configured recovery action.
+Three consecutive missing heartbeat intervals are the integration default for transition from `OK` to `STALE` (6 s with the 2 s reference period). `offline_after_ms` controls transition to `OFFLINE` (15 s by default, measured from the last valid heartbeat using the OBC monotonic clock, not from entry into STALE). The configured Service 20 values remain authoritative. If `auto_recovery_enable` is set and the endpoint remains unavailable for `recovery_after_ms`, the OBC may trigger the endpoint's configured recovery action.
 
 The OBC emits a Service 5 event on every supervision-state and recovery-state transition. Automatic recovery is disabled by default until the platform-specific reset path has been verified.
 
@@ -229,6 +242,8 @@ Every `TM[3,25]` starts its Application Data with:
 structure_id:u16
 sample_unix_ms:u64
 ```
+
+`sample_unix_ms` is the mission time at sample acquisition. Encode `UINT64_MAX` when that time was UNSYNCED, INVALID or unavailable; a synchronized/holdover sample retains its actual epoch value, including zero if valid. This marker is independent of the later TM emission time and is retained in cached HK. Use monotonic age for supervision, never the sample's epoch.
 
 For `HEARTBEAT (1)`, the remaining fields are:
 
@@ -383,7 +398,7 @@ The normative PUS-C telemetry timestamp is six-octet CUC:
 - two octets fine fraction;
 - EXN epoch: Unix epoch, 1970-01-01T00:00:00Z.
 
-This provides finer wire resolution than the application-level millisecond clock while preserving straightforward conversion to `unix_ms`.
+This provides finer wire resolution than the application-level millisecond clock while preserving straightforward conversion to `unix_ms`. Apply the status/zero-CUC rules in [Master ICD §2.2](ICD.md#22-telemetry-secondary-header): UNSYNCED and INVALID use all-zero CUC; SYNCED and HOLDOVER encode mission time. HK absolute timestamps use `UINT64_MAX` when unavailable at the recorded instant, not uptime or host wall time. HOLDOVER is an estimate, not proof of synchronization. Cached timestamps are not corrected retroactively.
 
 ## 8. Function management and component recovery
 
