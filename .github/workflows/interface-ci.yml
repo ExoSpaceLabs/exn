@@ -67,6 +67,7 @@ jobs:
           c++ -std=c++17 -Wall -Wextra -Werror \
             -I/tmp -I/tmp/ccsdspack-install/include \
             tools/validate_p0_cpp.cpp -L/tmp/ccsdspack-install/lib \
+            -Wl,-rpath-link,/tmp/ccsdspack-install/lib \
             -lccsdspack -o /tmp/exn_p0_cpp
           LD_LIBRARY_PATH=/tmp/ccsdspack-install/lib /tmp/exn_p0_cpp
 
