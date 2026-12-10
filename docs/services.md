@@ -14,7 +14,7 @@ The exact common packet/header rules remain controlled by [ICD.md](ICD.md); endp
 
 EXN uses **ECSS-E-ST-70-41C (15 April 2016), PUS Revision C** as its only active PUS profile. This is the currently published active ECSS Packet Utilisation Standard; later public-review drafts are not treated as normative until formally published.
 
-CCSDSPack v2.0.0 provides the required PUS-C TC/TM secondary headers, fixed two-octet TC source ID and TM destination ID, acknowledgement flags, message type counter and CUC telemetry time support.
+CCSDSPack v2.0.0 provides the required PUS-C TC/TM profile for the existing Ground/HIL baseline; released v2.1.0 adds the selected OBC C11 core. See [the master ICD](ICD.md#0-active-protocol-baseline) for the current selection. The [generated P0 reference](p0-interface-reference.md) mirrors the migrated message definitions; operational service semantics remain here and in the common service contract.
 
 PUS-A is historical for EXN. Existing code that still uses Revision A is migration work, not a second supported mission profile.
 

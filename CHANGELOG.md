@@ -4,6 +4,8 @@ This document records system, structural, interface-definition, and architecture
 
 ## 2026-12-10
 
+- Record approved JSON/committed artifacts/P0-first/develop decisions; add deterministic P0 interface generation and independent drift/contract validation. No wire allocation or component dependency changes.
+
 - Propose consistent Ground-proxy options, heartbeat policy, common Service 1 failure codes, startup time validity and Ground deployment-manifest provisioning for P0.
 - Select released CCSDSPack v2.1.0 for OBC C11 adoption; retain current GS/HIL pin and validate templates against both versions in interface CI.
 - Record HardRT 0.6.0 as OBC adoption candidate; component validation remains outstanding.

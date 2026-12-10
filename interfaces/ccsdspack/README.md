@@ -1,6 +1,6 @@
 # EXN CCSDSPack v2 packet templates
 
-These `.cfg` files are machine-readable realizations of the normative PUS-C EXN ICD.
+These `.cfg` files are machine-readable realizations of the normative PUS-C EXN ICD. P0 files bearing a generated notice are emitted from [the authoritative model](../model/README.md); edit the model, not those files. Other service templates remain manually maintained until their migration. Template capacities/default endpoint choices are tooling settings, not normative packet limits or routing authority.
 
 ## Active profile
 

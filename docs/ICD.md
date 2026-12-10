@@ -38,6 +38,8 @@ EXN uses one normative packet profile for all new and maintained components:
 
 There is no active PUS-A mission profile. Historical PUS-A traffic belongs only to repository history and migration notes. The current EXN-GS/HIL packet implementation has migrated to PUS-C. Remaining component implementations shall consume this PUS-C contract instead of extending legacy identifiers.
 
+For migrated P0 numeric definitions and application-data layouts, the [authoritative JSON model](../interfaces/model/p0.json) and [generated reference](p0-interface-reference.md) are the machine-readable source and its generated rendering. This ICD remains authoritative for operational semantics and non-migrated definitions. Model and ICD changes require central review together; discrepancies must be resolved rather than silently interpreted by consumers.
+
 ### 0.1 Normative endpoint identities
 
 | Node | APID | PUS-C Source/Destination ID | Role |
