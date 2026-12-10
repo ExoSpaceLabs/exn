@@ -90,6 +90,16 @@ class InterfaceModel(unittest.TestCase):
         self.assertEqual(set(topology["deployment_profiles"]["obc_pi_ground_mvp"]["required_endpoints"]),
                          {"OBC","PI-COMMS"})
 
+    def test_approved_periodic_hk_deferral(self):
+        self.assertEqual(self.s["SUB_HK_ENABLE_PERIODIC"], 5)
+        self.assertEqual(self.s["SUB_HK_DISABLE_PERIODIC"], 6)
+        self.assertFalse(any(m["service"] == "SVC_HK" and
+                             self.s[m["subservice"]] in (5, 6)
+                             for m in self.model["messages"]))
+        self.assertTrue(any(m["service"] == "SVC_HK" and
+                            self.s[m["subservice"]] == 27
+                            for m in self.model["messages"]))
+
     def test_independent_vectors_against_layouts(self):
         vectors = json.loads((ROOT/"interfaces/vectors/p0.json").read_text())["vectors"]
         messages = {(m["kind"],self.s[m["service"]],self.s[m["subservice"]]):m
@@ -110,6 +120,14 @@ class InterfaceModel(unittest.TestCase):
                 m = messages[pair]
                 values,end = decode(self.model,m["layout"],app)
                 self.assertEqual(end,len(app))
+                if m["layout"] == "event_report":
+                    expected = {"tm_event_boot_unsynced": 2**64-1,
+                                "tm_event_queued_before_sync": 2**64-1,
+                                "tm_event_valid_epoch_zero": 0,
+                                "tm_event_valid_occurrence_invalid_emission": 1700000000000}
+                    self.assertEqual(self.s["EXN_UNIX_MS_UNAVAILABLE"], "UINT64_MAX")
+                    self.assertEqual(values["event_unix_ms"], expected[v["name"]])
+                    self.assertEqual(values["data_length"], len(values["data"]))
                 if m["layout"] == "verification_failure":
                     self.assertIn(values["failure_code"],failure_codes)
                     self.assertEqual(values["failure_data"],b"")
