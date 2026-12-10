@@ -114,6 +114,10 @@ jobs:
           _Static_assert(sizeof(exn_p0_event_link_t) == 2u, "exn_p0_event_link_t wire size");
           _Static_assert(sizeof(exn_p0_event_time_t) == 2u, "exn_p0_event_time_t wire size");
           _Static_assert(EXN_TIME_SOURCE_GROUND == 1u, "Ground provenance");
+          _Static_assert(EXN_TIME_RESYNC_DEFAULT_MS == 60000u, "resync default");
+          _Static_assert(EXN_TIME_HOLDOVER_DEFAULT_MS == 120000u, "holdover default");
+          _Static_assert(EXN_TIME_INVALID_DEFAULT_MS == 300000u, "invalid default");
+          _Static_assert(EXN_TIME_UNCERTAINTY_UNKNOWN == 0xFFFFu, "unknown uncertainty");
           _Static_assert(EXN_ROUTE_OPTIONS_MASK == 1u, "proxy options");
           _Static_assert(EXN_HEARTBEAT_DEFAULT_MS == 2000u, "heartbeat period");
           _Static_assert(EXN_HEALTH_DEFAULT_MS == 10000u, "health period");

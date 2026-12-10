@@ -937,6 +937,26 @@
       {
         "symbol": "EXN_UNIX_MS_UNAVAILABLE",
         "value": "UINT64_MAX"
+      },
+      {
+        "symbol": "EXN_TIME_RESYNC_DEFAULT_MS",
+        "value": 60000,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TIME_HOLDOVER_DEFAULT_MS",
+        "value": 120000,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TIME_INVALID_DEFAULT_MS",
+        "value": 300000,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TIME_UNCERTAINTY_UNKNOWN",
+        "value": 65535,
+        "hex": 4
       }
     ],
     "recovery": [
@@ -1176,12 +1196,13 @@
         },
         {
           "name": "uncertainty_ms",
-          "type": "U16"
+          "type": "U16",
+          "description": "Conservative bound in milliseconds; 0xFFFF unknown or unrepresentable (DEC-16). Include bounded transport/processing delay and clock drift."
         },
         {
           "name": "sequence",
           "type": "U16",
-          "description": "16-bit application sequence owned independently by the immediate sender (DEC-11), not the CCSDS Packet Sequence Count."
+          "description": "16-bit application sequence of the logical TC originator; diagnostic modulo-65536 (DEC-11/14). PI-COMMS/exn-linkd preserve Ground's original packet. Not the CCSDS Packet Sequence Count."
         }
       ]
     },
@@ -1750,7 +1771,19 @@
           "source": "PUSID_OBC",
           "destination": "APID_ANTENNA"
         }
-      ]
+      ],
+      "transport_path": [
+        "GS",
+        "PI-COMMS",
+        "exn-linkd",
+        "OBC"
+      ],
+      "transparent_carriers": [
+        "PI-COMMS",
+        "exn-linkd"
+      ],
+      "validation": "diagnostic_only",
+      "modulus": 65536
     },
     "system_hk_cache": {
       "encoding": "complete_hk_application_data",
@@ -1767,6 +1800,30 @@
         "crc16"
       ],
       "preserve_producer": true
+    },
+    "clock_freshness": {
+      "resync_ms": "EXN_TIME_RESYNC_DEFAULT_MS",
+      "holdover_ms": "EXN_TIME_HOLDOVER_DEFAULT_MS",
+      "invalid_ms": "EXN_TIME_INVALID_DEFAULT_MS",
+      "age_clock": "local_monotonic_since_accepted_sync",
+      "distribution_state": "EXN_TIME_SYNCED",
+      "configurable": true
+    },
+    "time_uncertainty": {
+      "units": "ms",
+      "unknown": "EXN_TIME_UNCERTAINTY_UNKNOWN",
+      "propagation": "conservative_sum",
+      "overflow": "unknown",
+      "unqualified_bound": "unknown"
+    },
+    "event_delivery": {
+      "queue": "bounded_volatile_fifo",
+      "overflow": "drop_oldest_queued",
+      "count_losses": true,
+      "drain_on_recovery": true,
+      "persistent": false,
+      "guaranteed_delivery": false,
+      "capacity": "deployment_defined_positive"
     }
   }
 }
