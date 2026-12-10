@@ -327,7 +327,7 @@ data_length:u16
 data[data_length]
 ```
 
-`data` is event-specific and bounded. Severity is carried by the Service 5 subtype, not duplicated in the event ID or payload.
+`data` is event-specific and bounded. Severity is carried by the Service 5 subtype, not duplicated in the event ID or payload. DEC-13: P0 onboard events are consumed by OBC, which owns forwarding to Ground. Only the PUS Destination ID and CRC change on the forwarded copy; retain the producer APID, sequence counters, original TM timestamp/status and event body. See the [P0 endpoint contract](icd/p0-endpoints.md).
 
 DEC-06: `event_unix_ms` records mission epoch time at event occurrence. When that time is UNSYNCED, INVALID or otherwise unavailable, encode `UINT64_MAX` (`0xFFFFFFFFFFFFFFFF`). Valid SYNCED/HOLDOVER occurrence times retain their epoch value; zero is a valid Unix-epoch time. This field is independent of the PUS-C TM timestamp at packet emission: a queued event may have unavailable occurrence time and valid emission time, or valid occurrence time and unavailable emission time. Do not retroactively timestamp an event after synchronization. Ground displays the sentinel as unknown, not as UTC or uptime, and preserves otherwise valid event content.
 
@@ -392,7 +392,7 @@ Payload:
 - `uncertainty_ms:uint16`;
 - `sequence:uint16`.
 
-DEC-07: `source` is original time-source provenance, not immediate sender identity. P0 allocates `0x01` = Ground; all other values are reserved. A valid attributable TC[9,128] with a reserved source receives `INVALID_TC`. Ground sends to OBC; OBC preserves provenance when distributing its current mission time to registered endpoints, using its own PUS Source ID. A provenance value never authorizes a sender. Only registered endpoints receive distribution (PI-COMMS in P0); later profiles may distribute to PI-CAM, PI-MGMT and FPGA. The OBC sends the command after acquiring synchronization and periodically thereafter. Each endpoint should implement mission time as a local monotonic clock plus synchronized offset rather than depending on arbitrary wall-clock steps.
+DEC-07: `source` is original time-source provenance, not immediate sender identity. P0 allocates `0x01` = Ground; all other values are reserved. A valid attributable TC[9,128] with a reserved source receives `INVALID_TC`. Ground sends to OBC; OBC preserves provenance when distributing its current mission time to registered endpoints, using its own PUS Source ID. A provenance value never authorizes a sender. Only registered endpoints receive distribution (PI-COMMS in P0); later profiles may distribute to PI-CAM, PI-MGMT and FPGA. DEC-11: the 16-bit application sequence is owned independently on each immediate-sender hop: Ground generates its command sequence, OBC generates its distribution sequence without requiring equality to Ground. The 14-bit CCSDS sequence count has its own existing rules. The OBC sends the command after acquiring synchronization and periodically thereafter. Each endpoint should implement mission time as a local monotonic clock plus synchronized offset rather than depending on arbitrary wall-clock steps.
 
 ### 7.3 Packet timestamp
 
@@ -939,6 +939,8 @@ Defaults are integration defaults and may be changed after measurement.
 ### 13.2 OBC HK cache and spacecraft snapshot
 
 The OBC maintains the latest valid required HK structures received from every registered endpoint. In P0 these are HEARTBEAT and HEALTH only; later profiles may add SENSORS and LINKS.
+
+DEC-12: cache the complete validated TM[3,25] Application Data including structure ID and original sample timestamp, not the entire packet or body only. System HK embeds those bytes unchanged, with the outer structure ID equal to the inner ID, and the original timestamp is never rewritten. See the [P0 endpoint contract](icd/p0-endpoints.md).
 
 This cache is populated by normal spacecraft supervision independently of Ground requests. The OBC requests endpoint HK with `TC[3,27]`, consumes `TM[3,25]`, and updates each endpoint's cached sample and supervision state. See the [System-HK sequence](diagrams.md#1-system-housekeeping-snapshot).
 

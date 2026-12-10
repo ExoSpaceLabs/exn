@@ -144,6 +144,8 @@ repeat endpoint_count:
         block[block_length]
 ```
 
+DEC-12: each block is exactly the original validated TM[3,25] Application Data (embedded structure_id, sample_unix_ms and body), not a whole Space Packet and not a body-only slice. The outer and embedded structure IDs must agree; decode the block with the standalone HK application decoder using the enclosing producer APID. P0 block lengths are 32 for HEARTBEAT, 41 for OBC HEALTH, 54 for Antenna HEALTH. Duplicate structure IDs, inconsistent lengths or embedded ID mismatch invalidate the snapshot; do not partially interpret malformed blocks. Missing never-acquired blocks are permitted without removing the endpoint.
+
 Every registered spacecraft endpoint appears in the report, including the OBC itself. Future AOCS/EPS/thermal controllers therefore join the same snapshot model without changing the Ground request.
 
 `system_status` is:
@@ -201,7 +203,7 @@ Required operator coverage:
 
 - Service 1 request verification;
 - Service 3 heartbeat/HK/System HK;
-- Service 5 event/alarm display with the P0 event dictionary and typed auxiliary layouts in [P0 endpoint contract](p0-endpoints.md);
+- Service 5 event/alarm display with the P0 event dictionary and typed auxiliary layouts in [P0 endpoint contract](p0-endpoints.md); DEC-13 routes onboard events through OBC, which changes destination to Ground and recomputes CRC while preserving producer identity and original event/packet time. Ground decodes by producer APID, not by the physical gateway, and does not infer loss from gaps in a partially forwarded TM stream;
 - Service 8 recovery/reboot functions;
 - Service 9 OBC time synchronization/status;
 - Service 12 monitoring/alarm state;

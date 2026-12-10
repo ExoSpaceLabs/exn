@@ -4,6 +4,8 @@ This document records system, structural, interface-definition, and architecture
 
 ## 2026-12-10
 
+- Implement DEC-11–13: independent time sequence per sender, complete validated HK Application Data cache blocks, and OBC-owned event forwarding preserving original producer and counters; add independent wire examples.
+
 - Record DEC-07/08/09 and adopt DEC-10 detailed P0 endpoint HEALTH and event wire contracts in the model and ICD; preserve existing common packet layouts and time provenance.
 
 - Implement approved DEC-05 (P0 one-shot HK polling, periodic control deferred) and DEC-06 (unavailable event occurrence time UINT64_MAX), with independent event vectors and model tests.

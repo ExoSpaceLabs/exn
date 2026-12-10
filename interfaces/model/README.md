@@ -1,6 +1,6 @@
 # EXN P0 mission model
 
-Approved under [DEC-01 through DEC-09](../../docs/decisions.md). The central JSON model is authoritative for migrated numeric definitions, packet IDs and application-data layouts; the ICD remains authoritative for behavior, operational constraints and unmigrated interfaces. Never modify only a generated file or invent a missing interface.
+Approved under [DEC-01 through DEC-13](../../docs/decisions.md). The central JSON model is authoritative for migrated numeric definitions, packet IDs and application-data layouts; the ICD remains authoritative for behavior, operational constraints and unmigrated interfaces. Never modify only a generated file or invent a missing interface.
 
 ## Files and commands
 
@@ -28,3 +28,5 @@ Packet JSON mirrors preserve the existing header/appData shape. Nested reference
 The initial scope includes all eight Service 1 subtypes, one-shot HK, System HK, the four Service 5 subtypes and Set Mission Time. Common HEARTBEAT and HEALTH layouts, proxy envelope, state/failure codes and timing policy are represented. Periodic HK controls are explicitly deferred by DEC-05; their IDs remain in the registry but no P0 message layouts/templates are allocated. DEC-07 allocates Ground provenance; DEC-08/09 define the P0 HEALTH extensions and event bindings under p0_contract. Non-P0 HK/event bodies remain deferred. DEC-06 defines the event occurrence-time sentinel using the existing EXN_UNIX_MS_UNAVAILABLE constant. No service/subservice identifiers are changed.
 
 Golden vectors in ../vectors/p0.json remain independently maintained and are never outputs of the generator. The test suite checks those fixed bytes against model layouts, topology identities and the ICD endpoint table. This is host contract evidence, not execution of component policy.
+
+DEC-11 defines independent immediate-sender time-sequence ownership; DEC-12 defines complete HK application-data cache blocks; DEC-13 defines OBC-owned event forwarding preserving producer identity. The p0_contract model carries these policy bindings; operational behavior remains in the ICD.
