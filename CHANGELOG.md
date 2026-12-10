@@ -4,6 +4,8 @@ This document records system, structural, interface-definition, and architecture
 
 ## 2026-12-10
 
+- Implement approved DEC-05 (P0 one-shot HK polling, periodic control deferred) and DEC-06 (unavailable event occurrence time UINT64_MAX), with independent event vectors and model tests.
+
 - Record approved JSON/committed artifacts/P0-first/develop decisions; add deterministic P0 interface generation and independent drift/contract validation. No wire allocation or component dependency changes.
 
 - Propose consistent Ground-proxy options, heartbeat policy, common Service 1 failure codes, startup time validity and Ground deployment-manifest provisioning for P0.

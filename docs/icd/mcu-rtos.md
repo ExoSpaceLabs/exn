@@ -177,7 +177,7 @@ Initial OBC event allocation:
 | `0x1030` | watchdog reset detected | 5/4 high |
 | `0x1040` | time synchronization lost | 5/2 or 5/3 according to duration |
 
-Event payload format is the common Service 5 model in `../component-services.md`.
+Event payload format is the common Service 5 model in `../component-services.md`. Record occurrence time with `UINT64_MAX` when unavailable (DEC-06); do not substitute the later TM emission time.
 
 ## 7. Service 8 component management
 

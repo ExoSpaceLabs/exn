@@ -185,7 +185,7 @@ Application logic uses:
 - `monotonic_ms:uint64` for timers and elapsed time;
 - `unix_ms:uint64` for synchronized mission time.
 
-PUS-C telemetry carries the six-octet CUC timestamp defined above. Endpoint application code shall derive it from its mission-time state; filesystem or host wall-clock timestamps and uptime are not mission authority. Absolute HK timestamps (`sample_unix_ms`, `snapshot_unix_ms`, `last_recovery_unix_ms`) use `UINT64_MAX` when unavailable or invalid at the instant recorded; zero remains a valid Unix-epoch value. Cached samples retain their original timestamp and are never retroactively assigned an epoch when synchronization arrives. See the [common time contract](component-services.md#7-time-model).
+PUS-C telemetry carries the six-octet CUC timestamp defined above. Endpoint application code shall derive it from its mission-time state; filesystem or host wall-clock timestamps and uptime are not mission authority. Absolute HK timestamps (`sample_unix_ms`, `snapshot_unix_ms`, `last_recovery_unix_ms`) and Service 5 `event_unix_ms` use `UINT64_MAX` when unavailable or invalid at the instant recorded; zero remains a valid Unix-epoch value. Cached samples and queued events retain their original occurrence/acquisition timestamp and are never retroactively assigned an epoch when synchronization arrives. See the [common time contract](component-services.md#7-time-model).
 
 ### 2.4 Service-definition clarity requirement
 
@@ -292,6 +292,8 @@ Standard one-shot messages:
 
 - `TC[3,27]` Generate one-shot HK report;
 - `TM[3,25]` HK report.
+
+P0 uses OBC-controlled one-shot polling; TC[3,5]/TC[3,6] periodic controls are deferred (DEC-05), with no new payload allocations.
 
 EXN System HK extensions:
 

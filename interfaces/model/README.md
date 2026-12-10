@@ -1,6 +1,6 @@
 # EXN P0 mission model
 
-Approved under [DEC-01 through DEC-04](../../docs/decisions.md). The central JSON model is authoritative for migrated numeric definitions, packet IDs and application-data layouts; the ICD remains authoritative for behavior, operational constraints and unmigrated interfaces. Never modify only a generated file or invent a missing interface.
+Approved under [DEC-01 through DEC-06](../../docs/decisions.md). The central JSON model is authoritative for migrated numeric definitions, packet IDs and application-data layouts; the ICD remains authoritative for behavior, operational constraints and unmigrated interfaces. Never modify only a generated file or invent a missing interface.
 
 ## Files and commands
 
@@ -25,6 +25,6 @@ Symbols in enum/macro groups retain the previously assigned values and public C 
 
 Packet JSON mirrors preserve the existing header/appData shape. Nested references resolve against the source model. CFG templates are header/profile exemplars, not full application-payload serializers. Default APID/PUS ID and template_capacity are tooling defaults, not new routing policy or service-specific limits. The generated reference is a technical rendering; refer to the central ICD for authoritative semantics.
 
-The initial scope includes all eight Service 1 subtypes, one-shot HK, System HK, the four Service 5 subtypes and Set Mission Time. Common HEARTBEAT and HEALTH layouts, proxy envelope, state/failure codes and timing policy are represented. Periodic HK controls and endpoint-specific bodies remain deferred where not fully specified or outside this tranche. No new event codes, sensor layouts, time policies or service identifiers are introduced.
+The initial scope includes all eight Service 1 subtypes, one-shot HK, System HK, the four Service 5 subtypes and Set Mission Time. Common HEARTBEAT and HEALTH layouts, proxy envelope, state/failure codes and timing policy are represented. Periodic HK controls are explicitly deferred by DEC-05; their IDs remain in the registry but no P0 message layouts/templates are allocated. Endpoint-specific bodies remain deferred. DEC-06 defines the event occurrence-time sentinel using the existing EXN_UNIX_MS_UNAVAILABLE constant; no new event codes, sensor layouts or service identifiers are introduced.
 
 Golden vectors in ../vectors/p0.json remain independently maintained and are never outputs of the generator. The test suite checks those fixed bytes against model layouts, topology identities and the ICD endpoint table. This is host contract evidence, not execution of component policy.
