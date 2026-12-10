@@ -28,7 +28,7 @@ Example TC shape:
 }
 ```
 
-The JSON set is currently partial. Missing JSON does not mean a service is undefined. Normative semantics live in the central ICD documents; JSON shall be generated or cross-validated against that source as the interface tooling matures.
+The P0 packet definitions are generated from [the authoritative model](../model/README.md), including structured layout references for variable bodies. Resolve those references in `../model/p0.json`. Existing non-P0 mirrors remain manual until migrated. Missing JSON does not mean a service is undefined. Normative operational semantics remain in the central ICD documents.
 
 PUS-A JSON definitions are obsolete and shall not be reintroduced.
 

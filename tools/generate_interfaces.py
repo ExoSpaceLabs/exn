@@ -144,6 +144,10 @@ def render_header(model, template):
                 lines.append("  uint8_t %s_be[%d];" % (n, WIDTHS[t]))
         lines.append("} " + layout["c_type"] + ";")
         return "\n".join(lines)
+    tokens = re.findall(r"@(ENUM|MACROS|STRUCT):(\w+)@", template)
+    expected = ({("ENUM", n) for n in model["enums"]} | {("MACROS", n) for n in model["macros"]} |
+                {("STRUCT", n) for n, layout in model["layouts"].items() if "c_type" in layout})
+    require(len(tokens) == len(set(tokens)) and set(tokens) == expected, "missing/duplicate header template token")
     return re.sub(r"@(ENUM|MACROS|STRUCT):(\w+)@", replace, template)
 
 
@@ -252,6 +256,7 @@ def outputs(root, model):
         name = m["kind"].lower() + "/" + m["name"]
         result["interfaces/ccsdspack/" + name + ".cfg"] = packet_cfg(model, m, s)
         result["interfaces/json/" + name + ".json"] = packet_json(model, m, s)
+    result["interfaces/model/generated-files.json"] = json.dumps({"paths": sorted(result)}, indent=2) + "\n"
     return result
 
 
@@ -262,6 +267,11 @@ def main():
     try:
         model = load(ROOT)
         generated = outputs(ROOT, model)
+        manifest = ROOT / "interfaces/model/generated-files.json"
+        if manifest.is_file():
+            previous = json.loads(manifest.read_text())["paths"]
+            obsolete = [p for p in previous if p not in generated and (ROOT / p).is_file()]
+            require(not obsolete, "remove obsolete generated outputs explicitly: " + ", ".join(obsolete))
         stale = []
         for path, content in generated.items():
             dest = ROOT / path
