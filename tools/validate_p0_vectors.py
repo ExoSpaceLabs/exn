@@ -165,6 +165,16 @@ def main():
     forwarded = bytes.fromhex(by_name["tm_antenna_event_forwarded_by_obc"]["wire_hex"])
     assert ingress[:11] == forwarded[:11] and ingress[13:-2] == forwarded[13:-2]
     assert ingress[11:13] == b"\x00\x01" and forwarded[11:13] == b"\x00\x10"
+    # DEC-14/16 independent fixed application sequence and uncertainty examples.
+    for name, sequence, uncertainty in (
+        ("tc_time_sequence_max", 65535, 65534),
+        ("tc_time_sequence_wrap_unknown", 0, 65535),
+        ("tc_time_sequence_duplicate_unknown", 0, 65535),
+        ("tc_time_sequence_restart", 400, 0),
+    ):
+        raw = bytes.fromhex(by_name[name]["application_hex"])
+        assert len(raw) == 13 and raw[8] == 1
+        assert struct.unpack_from(">HH", raw, 9) == (uncertainty, sequence)
     print(f"PASS {len(vectors)} independent P0 reference vectors")
     if len(sys.argv) > 1:
         emit(vectors, sys.argv[1])

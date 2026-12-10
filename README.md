@@ -78,6 +78,7 @@ See [system architecture](docs/architecture.md) for the physical deployment, aut
 | [P0 mission model and generator](interfaces/model/README.md) | Authoritative JSON definitions, generation and validation |
 | [Generated P0 interface reference](docs/p0-interface-reference.md) | Packet IDs and application-data layouts |
 | [Approved decisions](docs/decisions.md) | Owner-approved interface and repository governance decisions |
+| [P0 acceptance checklist](docs/p0-acceptance.md) | Host contract and physical integration evidence gates |
 
 > [!IMPORTANT]
 > **This repository owns the complete EXN ICD.** Component implementations may document their internal design, but they must not independently redefine APIDs, PUS service/subservice numbers, payloads, control IDs, HK layouts, events, routing semantics or recovery protocols. Interface changes start here and propagate to implementations.

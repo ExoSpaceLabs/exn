@@ -26,6 +26,7 @@ jobs:
         run: |
           python3 tools/generate_interfaces.py --check
           python3 -m unittest discover -s tools -p 'test_interface_generator.py' -v
+          python3 -m unittest discover -s tools -p 'test_p0_runtime_policy.py' -v
 
       - name: Install build tools
         run: |
