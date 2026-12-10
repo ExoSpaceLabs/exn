@@ -238,30 +238,26 @@ The same pattern applies to the Antenna service.
 
 ## 10) OBC Time Synchronization
 
-The OBC owns the synchronized mission clock and distributes it to every endpoint.
+The OBC owns the onboard mission clock. In deployed P0 the Ground command is routed through PI-COMMS and exn-linkd unchanged; the OBC independently originates its distribution TC to the registered subordinate endpoint.
 
 ```mermaid
 sequenceDiagram
   autonumber
   participant GS as Ground
-  participant ANT as Antenna
+  participant ANT as PI-COMMS
+  participant LINK as exn-linkd
   participant OBC as STM32 OBC
-  participant CAM as PI-CAM
-  participant PM as PI-MGMT
-  participant FPGA as FPGA
 
-  GS->>ANT: time synchronization TC
-  ANT->>OBC: TC[9,128] Set Mission Time
-  OBC->>OBC: update unix_ms offset from monotonic_ms
-  par Distribute time
-    OBC->>CAM: TC[9,128]
-    OBC->>ANT: TC[9,128]
-    OBC->>PM: TC[9,128]
-    OBC->>FPGA: TC[9,128]
-  end
+  GS->>ANT: TC[9,128] (GS source, OBC APID)
+  ANT->>LINK: original complete TC unchanged
+  LINK->>OBC: original TC over UART / COBS
+  OBC->>OBC: validate, update mission clock offset
+  OBC->>LINK: new TC[9,128] (OBC source, Antenna APID)
+  LINK->>ANT: OBC distribution TC unchanged
+  ANT->>ANT: validate, update local mission clock
 ```
 
-Endpoint timers remain monotonic; synchronized Unix-epoch time is used for mission timestamps.
+Ground provenance is preserved; Ground and OBC own independent application sequences. OBC distributes only while SYNCED. Reference resync/holdover/invalid ages and uncertainty rules are specified in the [P0 endpoint contract](icd/p0-endpoints.md#mission-time). Endpoint timers remain monotonic. Later profiles distribute to other registered endpoints as applicable; Camera, PI-MGMT and FPGA are not P0 prerequisites. The diagram omits verification replies for readability.
 
 ---
 
