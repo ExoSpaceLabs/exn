@@ -4,6 +4,8 @@ This document records system, structural, interface-definition, and architecture
 
 ## 2026-12-10
 
+- Clarify DEC-11 logical TC identity versus physical PI-COMMS/exn-linkd carrier path. Implement approved DEC-14–17 reference time and bounded event delivery policies without changing packet layouts or allocating new remote parameter IDs.
+
 - Implement DEC-11–13: independent time sequence per sender, complete validated HK Application Data cache blocks, and OBC-owned event forwarding preserving original producer and counters; add independent wire examples.
 
 - Record DEC-07/08/09 and adopt DEC-10 detailed P0 endpoint HEALTH and event wire contracts in the model and ICD; preserve existing common packet layouts and time provenance.

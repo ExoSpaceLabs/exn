@@ -327,7 +327,7 @@ data_length:u16
 data[data_length]
 ```
 
-`data` is event-specific and bounded. Severity is carried by the Service 5 subtype, not duplicated in the event ID or payload. DEC-13: P0 onboard events are consumed by OBC, which owns forwarding to Ground. Only the PUS Destination ID and CRC change on the forwarded copy; retain the producer APID, sequence counters, original TM timestamp/status and event body. See the [P0 endpoint contract](icd/p0-endpoints.md).
+`data` is event-specific and bounded. Severity is carried by the Service 5 subtype, not duplicated in the event ID or payload. DEC-13: P0 onboard events are consumed by OBC, which owns forwarding to Ground. Only the PUS Destination ID and CRC change on the forwarded copy; retain the producer APID, sequence counters, original TM timestamp/status and event body. See the [P0 endpoint contract](icd/p0-endpoints.md). DEC-17 adds bounded volatile FIFO delivery during temporary outages with oldest-queued-event overflow eviction and loss diagnostics; no persistent or guaranteed delivery.
 
 DEC-06: `event_unix_ms` records mission epoch time at event occurrence. When that time is UNSYNCED, INVALID or otherwise unavailable, encode `UINT64_MAX` (`0xFFFFFFFFFFFFFFFF`). Valid SYNCED/HOLDOVER occurrence times retain their epoch value; zero is a valid Unix-epoch time. This field is independent of the PUS-C TM timestamp at packet emission: a queued event may have unavailable occurrence time and valid emission time, or valid occurrence time and unavailable emission time. Do not retroactively timestamp an event after synchronization. Ground displays the sentinel as unknown, not as UTC or uptime, and preserves otherwise valid event content.
 
@@ -392,7 +392,7 @@ Payload:
 - `uncertainty_ms:uint16`;
 - `sequence:uint16`.
 
-DEC-07: `source` is original time-source provenance, not immediate sender identity. P0 allocates `0x01` = Ground; all other values are reserved. A valid attributable TC[9,128] with a reserved source receives `INVALID_TC`. Ground sends to OBC; OBC preserves provenance when distributing its current mission time to registered endpoints, using its own PUS Source ID. A provenance value never authorizes a sender. Only registered endpoints receive distribution (PI-COMMS in P0); later profiles may distribute to PI-CAM, PI-MGMT and FPGA. DEC-11: the 16-bit application sequence is owned independently on each immediate-sender hop: Ground generates its command sequence, OBC generates its distribution sequence without requiring equality to Ground. The 14-bit CCSDS sequence count has its own existing rules. The OBC sends the command after acquiring synchronization and periodically thereafter. Each endpoint should implement mission time as a local monotonic clock plus synchronized offset rather than depending on arbitrary wall-clock steps.
+DEC-07: `source` is original time-source provenance, not immediate sender identity. P0 allocates `0x01` = Ground; all other values are reserved. A valid attributable TC[9,128] with a reserved source receives `INVALID_TC`. Ground sends to OBC; OBC preserves provenance when distributing its current mission time to registered endpoints, using its own PUS Source ID. A provenance value never authorizes a sender. Only registered endpoints receive distribution (PI-COMMS in P0); later profiles may distribute to PI-CAM, PI-MGMT and FPGA. DEC-11: the 16-bit application sequence belongs to the logical TC originator. Ground's complete TC is routed unchanged through PI-COMMS and exn-linkd to OBC; neither carrier owns or rewrites its sequence or PUS Source ID. OBC independently originates the distribution TC to Antenna. The 14-bit CCSDS sequence count has its own existing rules. DEC-14–16 define diagnostic modulo-65536 sequences, the 60 s resync cadence, local 120 s HOLDOVER and 300 s INVALID reference ages, and conservative uncertainty with 0xFFFF unknown. OBC distributes only while SYNCED. See the [P0 endpoint contract](icd/p0-endpoints.md#mission-time). Each endpoint should implement mission time as a local monotonic clock plus synchronized offset rather than depending on arbitrary wall-clock steps.
 
 ### 7.3 Packet timestamp
 
@@ -931,10 +931,10 @@ OBC Service 20 parameters include:
 | `0x0007` | `supervision.recovery_cooldown_ms` | U32 | 120000 |
 | `0x0008` | `supervision.max_auto_recoveries` | U8 | 3 |
 | `0x0010` | `time.resync_period_ms` | U32 | 60000 |
-| `0x0011` | `time.max_sync_age_ms` | U32 | deployment-defined |
+| `0x0011` | `time.max_sync_age_ms` | U32 | 120000 (P0 SYNCED-to-HOLDOVER age) |
 | `0x0020` | `transfer.default_chunk_size` | U16 | deployment-defined |
 
-Defaults are integration defaults and may be changed after measurement.
+Defaults are integration defaults and may be changed after measurement. DEC-15 sets the P0 INVALID age to 300000 ms by default, as deployment configuration (no new Service 20 ID); validate resync < HOLDOVER < INVALID.
 
 ### 13.2 OBC HK cache and spacecraft snapshot
 

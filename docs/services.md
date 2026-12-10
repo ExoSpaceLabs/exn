@@ -145,7 +145,7 @@ uncertainty_ms:uint16
 sequence:uint16
 ```
 
-The OBC is the time authority and distributes this command to registered endpoints (Antenna in P0). DEC-07 allocates source 0x01 for Ground provenance; OBC preserves it when distributing time. Sender authority is separate from provenance. Endpoint application clocks derive synchronized Unix time from a monotonic clock plus offset. The PUS-C **telemetry timestamp** is the mission CUC representation defined in `ICD.md` and `component-services.md`.
+The OBC is the time authority and distributes this command to registered endpoints (Antenna in P0). DEC-07 allocates source 0x01 for Ground provenance; OBC preserves it when distributing time. Sender authority is separate from provenance. DEC-11/14–16: Ground's logical TC is carried unchanged via PI-COMMS/exn-linkd; OBC originates independent distribution sequences. Diagnostic sequence handling, freshness and uncertainty follow [P0 endpoint contract](icd/p0-endpoints.md#mission-time). Endpoint application clocks derive synchronized Unix time from a monotonic clock plus offset. The PUS-C **telemetry timestamp** is the mission CUC representation defined in `ICD.md` and `component-services.md`.
 
 Verification is provided through Service 1.
 

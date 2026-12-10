@@ -31,13 +31,14 @@
     {
       "name": "uncertainty_ms",
       "type": "U16",
-      "bits": 16
+      "bits": 16,
+      "description": "Conservative bound in milliseconds; 0xFFFF unknown or unrepresentable (DEC-16). Include bounded transport/processing delay and clock drift."
     },
     {
       "name": "sequence",
       "type": "U16",
       "bits": 16,
-      "description": "16-bit application sequence owned independently by the immediate sender (DEC-11), not the CCSDS Packet Sequence Count."
+      "description": "16-bit application sequence of the logical TC originator; diagnostic modulo-65536 (DEC-11/14). PI-COMMS/exn-linkd preserve Ground's original packet. Not the CCSDS Packet Sequence Count."
     }
   ],
   "notes": "Default OBC -> endpoint mission-time synchronization; Ground -> OBC is also defined in ICD."

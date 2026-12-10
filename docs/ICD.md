@@ -95,7 +95,7 @@ Examples:
 - PI-MGMT -> OBC platform HK: TM APID `0x104`, Destination ID `0x0001`.
 - OBC -> GS System HK report: TM APID `0x100`, Destination ID `0x0010`.
 
-The Packet Sequence Count authority follows the complete managed Packet Identification stream, not a vague "per sender" rule. DEC-11 concerns only the separate Service 9 application sequence. Under DEC-13 the OBC does not allocate new sequence counts for forwarded endpoint events: preserve the producing endpoint's Packet Sequence Control and message type counter; only change the PUS destination and recompute CRC as specified in the [P0 endpoint contract](icd/p0-endpoints.md).
+The Packet Sequence Count authority follows the complete managed Packet Identification stream, not a vague "per sender" rule. DEC-11 concerns only the separate Service 9 application sequence owned by the logical TC originator. In deployed P0, Ground's TC travels via PI-COMMS and exn-linkd without any packet rewrite; there is no direct physical GS–OBC link. Under DEC-13 the OBC does not allocate new sequence counts for forwarded endpoint events: preserve the producing endpoint's Packet Sequence Control and message type counter; only change the PUS destination and recompute CRC as specified in the [P0 endpoint contract](icd/p0-endpoints.md).
 
 ### 1.3 Packet error control
 

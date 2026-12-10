@@ -1,6 +1,6 @@
 # EXN decision register
 
-Owner-approved decisions, 2026-12-10. Source: explicit owner approvals following PR #20 and PR #21; recorded in [roadmap issue #19](https://github.com/ExoSpaceLabs/exn/issues/19).
+Owner-approved decisions, 2026-12-10. Source: explicit owner approvals following PRs #20–24; recorded in [roadmap issue #19](https://github.com/ExoSpaceLabs/exn/issues/19).
 
 | ID | Status | Decision | Consequence |
 |---|---|---|---|
@@ -14,13 +14,17 @@ Owner-approved decisions, 2026-12-10. Source: explicit owner approvals following
 | DEC-08 | Approved | P0 HEALTH and HEARTBEAT only. | Defer dedicated LINKS, SENSORS and other HK bodies; define essential OBC and Antenna HEALTH extensions. |
 | DEC-09 | Approved | Structured essential P0 events. | Define typed event auxiliary bodies and central event IDs, including affected endpoint identity for supervision events. |
 | DEC-10 | Approved | Adopt the detailed P0 endpoint wire contract in PR #23. | Fixed OBC/PI-COMMS HEALTH extensions, counters, eleven event bindings and typed auxiliary layouts; health_flags reserved zero in P0. |
-| DEC-11 | Approved | Independent mission-time sequence ownership per immediate sender. | Ground owns its sequence to OBC; OBC independently owns its distribution sequence. Provenance is unchanged. |
+| DEC-11 | Approved | Independent mission-time sequence ownership per immediate sender. | Ground owns its logical TC sequence to OBC, routed unchanged via PI-COMMS and exn-linkd. OBC owns its new distribution TC sequence. Provenance is unchanged. |
 | DEC-12 | Approved | Cache complete one-shot HK Application Data. | System HK embeds the original structure ID, acquisition timestamp and body, without CCSDS/PUS headers or CRC. |
 | DEC-13 | Approved | Route onboard events through OBC before Ground. | OBC consumes onboard events and manages forwarding, retaining producer identity. |
+| DEC-14 | Approved | Diagnostic time application sequence, modulo 65536. | Track duplicates/discontinuities; sequence alone does not reject authorized synchronization or identify replay. |
+| DEC-15 | Approved | Bounded mission-clock holdover. | 60 s reference resync cadence; HOLDOVER at 120 s, INVALID at 300 s; configurable deployment thresholds; OBC distributes only while SYNCED. |
+| DEC-16 | Approved | Conservative uncertainty propagation. | Include bounded transport delay and drift; 0xFFFF unknown; do not claim unmeasured accuracy. |
+| DEC-17 | Approved | Bounded volatile event FIFO. | Retain pending events during temporary outages, forward in FIFO order after recovery, discard oldest on overflow and count losses; no persistence or delivery guarantee. |
 
-## Remaining detailed wire review
+## Remaining qualification
 
-DEC-10 approves the detailed HEALTH and event wire contract. DEC-11–13 establish sequence ownership, complete cached HK blocks and OBC-owned event routing. Numeric sequence freshness/restart handling, uncertainty semantics, clock freshness thresholds and event delivery/buffering policy remain separate decisions.
+DEC-11 is a logical command-origin rule, not a direct physical GS–OBC connection. In deployed P0 the Antenna and exn-linkd route Ground's original complete TC unchanged. DEC-14–17 define the remaining P0 reference runtime policies. Deployment-specific capacities, delay/drift bounds and measured timings require implementation and qualification evidence. No new parameter IDs or security claims are introduced.
 
 New architecture, protocol, dependency, governance and scope decisions must be presented to the owner and approved before implementation. Routine implementation and corrections against already approved specifications may proceed without redundant approval. An unresolved interface definition is a decision request, not permission to invent a wire layout.
 

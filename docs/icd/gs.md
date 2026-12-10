@@ -86,7 +86,7 @@ Examples of direct Ground -> OBC requests include:
 
 - `TC[3,128]` EXN System HK — normal Ground spacecraft-HK request;
 - `TC[3,27]` one-shot OBC HK — diagnostic/direct endpoint request, not the normal flight snapshot;
-- `TC[9,128]` Set Mission Time;
+- `TC[9,128]` Set Mission Time (Ground-origin TC routed unchanged via PI-COMMS/exn-linkd; reference 60 s cadence, diagnostic sequence and conservative uncertainty per DEC-14–16);
 - OBC Service 20 configuration;
 - OBC Service 8 functions;
 - OBC Service 230 software-management requests.

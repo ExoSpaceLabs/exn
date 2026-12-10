@@ -279,9 +279,13 @@ Supported HK: EXN_HK_HEARTBEAT, EXN_HK_HEALTH.
 
 ## P0 routing and cache policies
 
-- DEC-11: 16-bit time application sequence owned by immediate sender; Ground and OBC sequences independent.
+- DEC-11: logical TC originator owns time sequence; Ground TC crosses PI-COMMS/exn-linkd unchanged; OBC originates independent distribution.
 - DEC-12: complete HK Application Data cached; embedded structure ID matches outer ID; original sample timestamp retained; no packet headers or CRC.
 - DEC-13: onboard event destination OBC; OBC forwards to Ground, changing only PUS destination and CRC.
+- DEC-14: diagnostic application sequence, modulo 65536; no sequence-only rejection.
+- DEC-15: reference resync 60000 ms, HOLDOVER 120000 ms, INVALID 300000 ms; distribute only while SYNCED.
+- DEC-16: conservative uncertainty; unknown 0xFFFF, including unqualified or overflowing bounds.
+- DEC-17: bounded volatile FIFO, drop oldest queued on overflow, count losses, drain after recovery; no guaranteed delivery.
 
 ## Deferred
 

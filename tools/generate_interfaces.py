@@ -113,7 +113,22 @@ def validate(model):
     require(s["EXN_TIME_SOURCE_GROUND"] == 1, "approved Ground provenance allocation")
     require(contract["time_sequence"] == {"ownership": "immediate_sender", "width_bits": 16,
             "hops": [{"source": "PUSID_GS", "destination": "APID_OBC"},
-                     {"source": "PUSID_OBC", "destination": "APID_ANTENNA"}]}, "DEC-11 time sequence ownership")
+                     {"source": "PUSID_OBC", "destination": "APID_ANTENNA"}],
+            "transport_path": ["GS", "PI-COMMS", "exn-linkd", "OBC"],
+            "transparent_carriers": ["PI-COMMS", "exn-linkd"],
+            "validation": "diagnostic_only", "modulus": 65536}, "DEC-11/14 time sequence ownership")
+    require(contract["clock_freshness"] == {"resync_ms": "EXN_TIME_RESYNC_DEFAULT_MS",
+            "holdover_ms": "EXN_TIME_HOLDOVER_DEFAULT_MS", "invalid_ms": "EXN_TIME_INVALID_DEFAULT_MS",
+            "age_clock": "local_monotonic_since_accepted_sync", "distribution_state": "EXN_TIME_SYNCED",
+            "configurable": True}, "DEC-15 clock freshness")
+    require(0 < s["EXN_TIME_RESYNC_DEFAULT_MS"] < s["EXN_TIME_HOLDOVER_DEFAULT_MS"] <
+            s["EXN_TIME_INVALID_DEFAULT_MS"], "invalid default time ages")
+    require(contract["time_uncertainty"] == {"units": "ms", "unknown": "EXN_TIME_UNCERTAINTY_UNKNOWN",
+            "propagation": "conservative_sum", "overflow": "unknown", "unqualified_bound": "unknown"}
+            and s["EXN_TIME_UNCERTAINTY_UNKNOWN"] == 65535, "DEC-16 uncertainty")
+    require(contract["event_delivery"] == {"queue": "bounded_volatile_fifo", "overflow": "drop_oldest_queued",
+            "count_losses": True, "drain_on_recovery": True, "persistent": False, "guaranteed_delivery": False,
+            "capacity": "deployment_defined_positive"}, "DEC-17 event delivery")
     require(contract["system_hk_cache"] == {"encoding": "complete_hk_application_data",
             "embedded_structure_id_matches": True, "includes_sample_timestamp": True,
             "includes_packet_headers_or_crc": False}, "DEC-12 cache encoding")
@@ -283,7 +298,7 @@ def markdown(model, s):
                      (entry["event"], s[entry["event"]], s[entry["producer"]],
                       ", ".join(str(v) for v in entry["subtypes"]), entry["layout"], fixed(model, entry["layout"])))
     lines += [""]
-    lines += ["## P0 routing and cache policies","","- DEC-11: 16-bit time application sequence owned by immediate sender; Ground and OBC sequences independent.","- DEC-12: complete HK Application Data cached; embedded structure ID matches outer ID; original sample timestamp retained; no packet headers or CRC.","- DEC-13: onboard event destination OBC; OBC forwards to Ground, changing only PUS destination and CRC.",""]
+    lines += ["## P0 routing and cache policies","","- DEC-11: logical TC originator owns time sequence; Ground TC crosses PI-COMMS/exn-linkd unchanged; OBC originates independent distribution.","- DEC-12: complete HK Application Data cached; embedded structure ID matches outer ID; original sample timestamp retained; no packet headers or CRC.","- DEC-13: onboard event destination OBC; OBC forwards to Ground, changing only PUS destination and CRC.","- DEC-14: diagnostic application sequence, modulo 65536; no sequence-only rejection.","- DEC-15: reference resync 60000 ms, HOLDOVER 120000 ms, INVALID 300000 ms; distribute only while SYNCED.","- DEC-16: conservative uncertainty; unknown 0xFFFF, including unqualified or overflowing bounds.","- DEC-17: bounded volatile FIFO, drop oldest queued on overflow, count losses, drain after recovery; no guaranteed delivery.",""]
     lines += ["## Deferred", "", "\n".join("- " + x for x in model["deferred"]), ""]
     return "\n".join(lines)
 
