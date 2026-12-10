@@ -168,7 +168,7 @@ A stale/offline endpoint is **not omitted**. Its entry remains present with the 
 - how many recovery attempts and successful recoveries have occurred;
 - the result and time of the most recent recovery decision.
 
-The cached HEARTBEAT block contains the endpoint's last reported `uptime_ms` and `restart_or_reset_count`. After a successful reboot those values reset/change naturally and the OBC recovery summary explains why.
+In P0 decode only HEARTBEAT/HEALTH blocks and the producer-specific HEALTH extension from [P0 endpoint contract](p0-endpoints.md); no dedicated LINKS or SENSORS blocks are expected. The cached HEARTBEAT block contains the endpoint's last reported `uptime_ms` and `restart_or_reset_count`. After a successful reboot those values reset/change naturally and the OBC recovery summary explains why.
 
 The System-HK report is built from the OBC cache and does not normally trigger downstream TCs. Supervision cadence, stale/offline thresholds, and which structures are maintained in the cache are configured separately through OBC Service 20.
 
@@ -201,7 +201,7 @@ Required operator coverage:
 
 - Service 1 request verification;
 - Service 3 heartbeat/HK/System HK;
-- Service 5 event/alarm display;
+- Service 5 event/alarm display with the P0 event dictionary and typed auxiliary layouts in [P0 endpoint contract](p0-endpoints.md);
 - Service 8 recovery/reboot functions;
 - Service 9 OBC time synchronization/status;
 - Service 12 monitoring/alarm state;

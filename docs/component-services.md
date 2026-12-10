@@ -203,6 +203,8 @@ Each endpoint exposes predeclared HK structure IDs.
 | 4 | `LINKS` | endpoint/network/link status where applicable |
 | 5+ | endpoint-specific | Camera, FPGA, storage or other detailed blocks |
 
+DEC-08: in the `obc_pi_ground_mvp` profile, OBC and PI-COMMS implement only HEARTBEAT (1) and HEALTH (2). SENSORS, dedicated LINKS and other structures are deferred. A valid attributable TC[3,27] requesting an unsupported structure receives Service 1 `UNSUPPORTED_COMMAND`; malformed Application Data receives `INVALID_TC`. Do not create empty placeholder structures or poll deferred IDs. The full reference sensor requirements apply to later profiles, not P0.
+
 `HEARTBEAT` contains at minimum:
 
 - endpoint state;
@@ -232,7 +234,7 @@ The OBC continuously refreshes its HK cache according to Service 20 supervision 
 
 Three consecutive missing heartbeat intervals are the integration default for transition from `OK` to `STALE` (6 s with the 2 s reference period). `offline_after_ms` controls transition to `OFFLINE` (15 s by default, measured from the last valid heartbeat using the OBC monotonic clock, not from entry into STALE). The configured Service 20 values remain authoritative. If `auto_recovery_enable` is set and the endpoint remains unavailable for `recovery_after_ms`, the OBC may trigger the endpoint's configured recovery action.
 
-The OBC emits a Service 5 event on every supervision-state and recovery-state transition. Automatic recovery is disabled by default until the platform-specific reset path has been verified.
+The OBC emits the essential P0 supervision events defined in the endpoint contract. Other supervision/recovery events in later profiles remain governed by their approved event dictionary. Automatic recovery is disabled by default until the platform-specific reset path has been verified.
 
 ### 5.3 Common HEARTBEAT / HEALTH wire prefix
 
@@ -268,7 +270,7 @@ extension_length:u16
 extension[extension_length]
 ```
 
-The extension is endpoint-defined and bounded by that endpoint ICD.
+The extension is selected by producer APID and bounded by that endpoint ICD. The P0 HEALTH extension layouts for OBC and Antenna are in the [generated P0 reference](p0-interface-reference.md#p0-endpoint-specific-bindings) and the [endpoint contract](icd/p0-endpoints.md). The common HEARTBEAT remains exactly 22 bytes after the 10-byte HK prefix; do not append Ground session state to HEARTBEAT.
 
 `TC[3,27]` requests a predeclared `structure_id:u16`. Periodic-enable/disable message IDs are retained for later use; their application layout and generation policy are not defined for P0. A structurally valid, attributable TC[3,5] or TC[3,6] addressed to a P0 endpoint receives Service 1 acceptance failure `UNSUPPORTED_COMMAND`; do not parse an invented application layout or change scheduling.
 
@@ -390,7 +392,7 @@ Payload:
 - `uncertainty_ms:uint16`;
 - `sequence:uint16`.
 
-The OBC sends the command to PI-CAM, PI-COMMS, PI-MGMT and FPGA after acquiring synchronization and periodically thereafter. Each endpoint should implement mission time as a local monotonic clock plus synchronized offset rather than depending on arbitrary wall-clock steps.
+DEC-07: `source` is original time-source provenance, not immediate sender identity. P0 allocates `0x01` = Ground; all other values are reserved. A valid attributable TC[9,128] with a reserved source receives `INVALID_TC`. Ground sends to OBC; OBC preserves provenance when distributing its current mission time to registered endpoints, using its own PUS Source ID. A provenance value never authorizes a sender. Only registered endpoints receive distribution (PI-COMMS in P0); later profiles may distribute to PI-CAM, PI-MGMT and FPGA. The OBC sends the command after acquiring synchronization and periodically thereafter. Each endpoint should implement mission time as a local monotonic clock plus synchronized offset rather than depending on arbitrary wall-clock steps.
 
 ### 7.3 Packet timestamp
 
@@ -702,7 +704,7 @@ The functional minimum therefore includes:
 - payload forwarding enable/disable;
 - optional software rate limiting.
 
-Antenna HK includes link state, Ground-session state, TX/RX packet and byte counters, error/drop counters, throughput and technology-specific signal metrics when available.
+Antenna P0 HEALTH includes the essential link/session and forwarding counters defined in the endpoint contract; additional throughput, signal metrics and dedicated LINKS reporting are later-profile features.
 
 ## 11. FPGA processing service, Service 210
 
@@ -936,7 +938,7 @@ Defaults are integration defaults and may be changed after measurement.
 
 ### 13.2 OBC HK cache and spacecraft snapshot
 
-The OBC maintains the latest valid HEARTBEAT, HEALTH, SENSORS and LINKS structures received from every registered endpoint.
+The OBC maintains the latest valid required HK structures received from every registered endpoint. In P0 these are HEARTBEAT and HEALTH only; later profiles may add SENSORS and LINKS.
 
 This cache is populated by normal spacecraft supervision independently of Ground requests. The OBC requests endpoint HK with `TC[3,27]`, consumes `TM[3,25]`, and updates each endpoint's cached sample and supervision state. See the [System-HK sequence](diagrams.md#1-system-housekeeping-snapshot).
 

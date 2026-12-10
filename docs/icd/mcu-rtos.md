@@ -87,7 +87,7 @@ Per endpoint the OBC tracks:
 - active alarms;
 - last error;
 - restart/reset count;
-- cached HEARTBEAT/HEALTH/SENSORS/LINKS structures and their sample ages.
+- cached required HK structures and their sample ages (HEARTBEAT/HEALTH in P0; SENSORS/LINKS in later profiles).
 
 Normative default supervision parameters are defined in `../component-services.md` and exposed through Service 20.
 
@@ -132,7 +132,7 @@ A software reboot is only possible while a management path remains responsive. R
 
 ### 5.1 OBC one-shot HK
 
-Ground or another authorized endpoint requests OBC HK with `TC[3,27]`. OBC returns `TM[3,25]` using the common HEARTBEAT/HEALTH/SENSORS/LINKS structures from `../component-services.md`.
+Ground or another authorized endpoint requests OBC HK with `TC[3,27]`. OBC returns `TM[3,25]` using the common HEARTBEAT/HEALTH structures in P0. The fixed OBC HEALTH extension is defined in [P0 endpoint contract](p0-endpoints.md). SENSORS and LINKS remain deferred.
 
 OBC SENSORS shall include only values actually measurable through the selected STM32/DAS implementation, for example MCU internal temperature/reference channels once implemented.
 
@@ -176,8 +176,9 @@ Initial OBC event allocation:
 | `0x1024` | recovery suppressed / reset path unavailable | 5/3 medium |
 | `0x1030` | watchdog reset detected | 5/4 high |
 | `0x1040` | time synchronization lost | 5/2 or 5/3 according to duration |
+| `0x1041` | time synchronization acquired/restored | 5/1 informative |
 
-Event payload format is the common Service 5 model in `../component-services.md`. Record occurrence time with `UINT64_MAX` when unavailable (DEC-06); do not substitute the later TM emission time.
+The essential P0 subset and typed auxiliary data are defined in [P0 endpoint contract](p0-endpoints.md). Other listed IDs are retained for later recovery/watchdog implementation. Event payload format is the common Service 5 model in `../component-services.md`. Record occurrence time with `UINT64_MAX` when unavailable (DEC-06); do not substitute the later TM emission time.
 
 ## 7. Service 8 component management
 
@@ -205,7 +206,7 @@ The OBC maintains:
 
 Ground synchronizes the OBC with `TC[9,128] Set Mission Time`.
 
-OBC propagates that command to PI-CAM, FPGA, Antenna and PI-MGMT after synchronization and periodically according to Service 20 policy.
+OBC propagates that command to registered endpoints after synchronization and periodically according to Service 20 policy (Antenna only in P0). Preserve Ground provenance 0x01 under DEC-07; OBC remains the immediate PUS sender.
 
 PUS-C OBC telemetry uses the normative CUC timestamp defined in `../ICD.md`.
 
