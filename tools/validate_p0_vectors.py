@@ -69,6 +69,28 @@ def check(v):
         event_id, occurrence, source_state, length = struct.unpack(">HQBH", app)
         assert event_id == 0x1001 and source_state == 2 and length == 0
         assert occurrence == event_times[v["name"]], v["name"]
+    # Independent P0 endpoint examples; application validity is distinct from codec validity.
+    if "p0_endpoint_contract_valid" in v:
+        if v["service"] == 9:
+            valid = len(app) == 13 and app[8] == 1
+        elif v["service"] == 3:
+            expected_size = {0x100: 19, 0x103: 32}[v["apid"]]
+            valid = (len(app) == 22 + expected_size and app[:2] == b"\x00\x02"
+                     and int.from_bytes(app[20:22], "big") == expected_size)
+        elif v["service"] == 5:
+            event, _, _, length = struct.unpack_from(">HQBH", app)
+            expected = {0x1001:(0x100, (1,), 4), 0x1010:(0x100, (2,), 4),
+                        0x1011:(0x100, (3,), 4), 0x1012:(0x100, (1,), 4),
+                        0x1040:(0x100, (2,3), 2), 0x1041:(0x100, (1,), 2),
+                        0x4001:(0x103, (1,), 4), 0x4010:(0x103, (1,), 2),
+                        0x4011:(0x103, (2,), 2), 0x4040:(0x103, (2,3), 2),
+                        0x4041:(0x103, (1,), 2)}
+            producer, subtypes, size = expected[event]
+            valid = (producer == v["apid"] and v["subservice"] in subtypes
+                     and length == size and len(app) == 13 + size)
+        else:
+            raise AssertionError("unhandled endpoint contract fixture")
+        assert valid == v["p0_endpoint_contract_valid"], v["name"]
     if not tc and v["service"] == 1 and v["subservice"] == 2:
         assert len(app) == 8 and int.from_bytes(app[6:8], "big") == 0
 

@@ -71,7 +71,10 @@ class InterfaceModel(unittest.TestCase):
                     "verification_progress":6, "route_envelope":4, "system_hk":14,
                     "system_hk_endpoint":30, "system_hk_structure":8, "hk_report":10,
                     "hk_request":2, "hk_heartbeat":22, "hk_health":12,
-                    "event_report":13, "set_mission_time":13, "empty":0}
+                    "event_report":13, "set_mission_time":13, "empty":0,
+                    "p0_obc_health_extension":19, "p0_antenna_health_extension":32,
+                    "p0_event_boot":4, "p0_event_supervision":4,
+                    "p0_event_link":2, "p0_event_time":2}
         self.assertEqual({name:gen.fixed(self.model,name) for name in expected},expected)
 
     def test_topology_and_icd_identities(self):
@@ -126,7 +129,8 @@ class InterfaceModel(unittest.TestCase):
                                 "tm_event_valid_epoch_zero": 0,
                                 "tm_event_valid_occurrence_invalid_emission": 1700000000000}
                     self.assertEqual(self.s["EXN_UNIX_MS_UNAVAILABLE"], "UINT64_MAX")
-                    self.assertEqual(values["event_unix_ms"], expected[v["name"]])
+                    if v["name"] in expected:
+                        self.assertEqual(values["event_unix_ms"], expected[v["name"]])
                     self.assertEqual(values["data_length"], len(values["data"]))
                 if m["layout"] == "verification_failure":
                     self.assertIn(values["failure_code"],failure_codes)
@@ -142,6 +146,69 @@ class InterfaceModel(unittest.TestCase):
                                      {self.s["APID_OBC"],self.s["APID_ANTENNA"]})
                     for e in values["endpoints"]:
                         self.assertEqual(e["last_recovery_unix_ms"],2**64-1)
+
+
+    def test_p0_endpoint_contract(self):
+        bindings = self.model["p0_contract"]
+        health = {self.s[e["producer"]]: e["layout"] for e in bindings["health_extensions"]}
+        events = {self.s[e["event"]]: e for e in bindings["events"]}
+        fixtures = json.loads((ROOT/"interfaces/vectors/p0.json").read_text())["vectors"]
+        checked = 0
+        for v in fixtures:
+            if "p0_endpoint_contract_valid" not in v:
+                continue
+            checked += 1
+            app = bytes.fromhex(v["application_hex"])
+            with self.subTest(vector=v["name"]):
+                try:
+                    if v["service"] == 9:
+                        values, end = decode(self.model, "set_mission_time", app)
+                        valid = end == len(app) and values["source"] == self.s["EXN_TIME_SOURCE_GROUND"]
+                    elif v["service"] == 3:
+                        hk, end = decode(self.model, "hk_report", app)
+                        body = hk["structure_body"]
+                        prefix, end = decode(self.model, "hk_health", body)
+                        ext = prefix["extension"]
+                        values, used = decode(self.model, health[v["apid"]], ext)
+                        valid = (hk["structure_id"] == self.s["EXN_HK_HEALTH"] and
+                                 end == len(body) and used == len(ext) and
+                                 prefix["health_flags"] == 0)
+                        for field in ("uart_ready", "ground_connected", "router_connected"):
+                            if field in values:
+                                valid = valid and values[field] in (0, 1)
+                    else:
+                        prefix, end = decode(self.model, "event_report", app)
+                        binding = events[prefix["event_id"]]
+                        aux = prefix["data"]
+                        values, used = decode(self.model, binding["layout"], aux)
+                        valid = (end == len(app) and used == len(aux) and
+                                 self.s[binding["producer"]] == v["apid"] and
+                                 v["subservice"] in binding["subtypes"])
+                        if binding["layout"] == "p0_event_supervision":
+                            target = {"EXN_EVENT_OBC_STALE":2, "EXN_EVENT_OBC_OFFLINE":3,
+                                      "EXN_EVENT_OBC_RESTORED":1}[binding["event"]]
+                            valid = valid and values["affected_apid"] == self.s["APID_ANTENNA"]
+                            valid = valid and values["new_state"] == target
+                        if binding["layout"] == "p0_event_link":
+                            valid = valid and values["link_id"] in (1, 2)
+                            valid = valid and values["connected"] == int(binding["event"].endswith("_UP"))
+                        if binding["layout"] == "p0_event_time":
+                            valid = valid and values["previous_time_state"] in range(4)
+                            valid = valid and values["new_time_state"] in range(4)
+                            if binding["event"].endswith("_LOST"):
+                                valid = valid and values["previous_time_state"] == 1 and values["new_time_state"] != 1
+                            else:
+                                valid = valid and values["previous_time_state"] != 1 and values["new_time_state"] == 1
+                except (ValueError, KeyError):
+                    valid = False
+                self.assertEqual(valid, v["p0_endpoint_contract_valid"])
+        self.assertEqual(checked, 19)
+
+    def test_invalid_p0_event_binding(self):
+        m = copy.deepcopy(self.model)
+        m["p0_contract"]["events"][0]["producer"] = "APID_ANTENNA"
+        with self.assertRaises(ValueError):
+            gen.validate(m)
 
 
 if __name__ == "__main__":
