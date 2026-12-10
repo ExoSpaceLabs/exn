@@ -1,6 +1,6 @@
 # EXN P0 mission model
 
-Approved under [DEC-01 through DEC-13](../../docs/decisions.md). The central JSON model is authoritative for migrated numeric definitions, packet IDs and application-data layouts; the ICD remains authoritative for behavior, operational constraints and unmigrated interfaces. Never modify only a generated file or invent a missing interface.
+Approved under [DEC-01 through DEC-17](../../docs/decisions.md). The central JSON model is authoritative for migrated numeric definitions, packet IDs and application-data layouts; the ICD remains authoritative for behavior, operational constraints and unmigrated interfaces. Never modify only a generated file or invent a missing interface.
 
 ## Files and commands
 
@@ -30,3 +30,5 @@ The initial scope includes all eight Service 1 subtypes, one-shot HK, System HK,
 Golden vectors in ../vectors/p0.json remain independently maintained and are never outputs of the generator. The test suite checks those fixed bytes against model layouts, topology identities and the ICD endpoint table. This is host contract evidence, not execution of component policy.
 
 DEC-11 defines independent immediate-sender time-sequence ownership; DEC-12 defines complete HK application-data cache blocks; DEC-13 defines OBC-owned event forwarding preserving producer identity. The p0_contract model carries these policy bindings; operational behavior remains in the ICD.
+
+DEC-14–17 add diagnostic sequence handling, clock freshness defaults, unknown uncertainty and bounded volatile event delivery; the model records policy, not endpoint execution. Ground-to-OBC logical commands use the deployed PI-COMMS/exn-linkd path unchanged.

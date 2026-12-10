@@ -204,7 +204,7 @@ The OBC maintains:
 - `monotonic_ms:uint64`: milliseconds since OBC boot, never stepped backwards;
 - `unix_ms:uint64`: synchronized Unix-epoch milliseconds.
 
-Ground synchronizes the OBC with `TC[9,128] Set Mission Time`.
+Ground synchronizes the OBC with `TC[9,128] Set Mission Time`, carried unchanged by PI-COMMS and exn-linkd. DEC-14–16 specify diagnostic sequence handling, bounded local clock age and conservative uncertainty in the [P0 endpoint contract](p0-endpoints.md#mission-time). OBC distributes only while SYNCED.
 
 OBC propagates that command to registered endpoints after synchronization and periodically according to Service 20 policy (Antenna only in P0). Preserve Ground provenance 0x01 under DEC-07; OBC remains the immediate PUS sender.
 

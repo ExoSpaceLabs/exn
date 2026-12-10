@@ -211,7 +211,7 @@ A failed post-activation health check triggers rollback where a previous version
 
 ## 11. Time
 
-PI-CAM, PI-COMMS and PI-MGMT consume OBC `TC[9,128] Set Mission Time`.
+PI-CAM, PI-COMMS and PI-MGMT consume OBC `TC[9,128] Set Mission Time` when registered. In deployed P0, PI-COMMS also transparently carries Ground's OBC-addressed TC without consuming it as a time command or replacing its logical source. Apply DEC-14–16 to the locally addressed OBC TC only. Apply DEC-17 bounded volatile event FIFO policy to local event and Ground forwarding ownership; see [P0 endpoint contract](p0-endpoints.md).
 
 PI-MGMT may also synchronize the Linux wall clock as an implementation convenience, but EXN mission timestamps shall use the synchronized mission-time abstraction rather than assuming Linux wall clock is authoritative.
 
