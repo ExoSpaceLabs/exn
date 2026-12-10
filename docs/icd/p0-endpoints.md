@@ -1,6 +1,6 @@
 # P0 endpoint contract
 
-This is the detailed wire contract for the P0 OBC + PI-COMMS profile under [DEC-07/08/09](../decisions.md). Candidate exact allocations require owner review before merging. The [generated reference](../p0-interface-reference.md#p0-endpoint-specific-bindings) and authoritative JSON model carry fixed field order, widths, event bindings and producer identities. All multibyte values use big-endian order.
+This is the detailed wire contract for the P0 OBC + PI-COMMS profile under [DEC-07/08/09](../decisions.md). Exact HEALTH and event allocations approved under DEC-10. The [generated reference](../p0-interface-reference.md#p0-endpoint-specific-bindings) and authoritative JSON model carry fixed field order, widths, event bindings and producer identities. All multibyte values use big-endian order.
 
 ## Mission time
 

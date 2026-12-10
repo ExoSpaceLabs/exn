@@ -13,10 +13,11 @@ Owner-approved decisions, 2026-12-10. Source: explicit owner approvals following
 | DEC-07 | Approved | Preserve original time-source provenance. | Ground is 0x01; OBC preserves provenance when distributing time. |
 | DEC-08 | Approved | P0 HEALTH and HEARTBEAT only. | Defer dedicated LINKS, SENSORS and other HK bodies; define essential OBC and Antenna HEALTH extensions. |
 | DEC-09 | Approved | Structured essential P0 events. | Define typed event auxiliary bodies and central event IDs, including affected endpoint identity for supervision events. |
+| DEC-10 | Approved | Adopt the detailed P0 endpoint wire contract in PR #23. | Fixed OBC/PI-COMMS HEALTH extensions, counters, eleven event bindings and typed auxiliary layouts; health_flags reserved zero in P0. |
 
-## Pending detailed wire review
+## Remaining detailed wire review
 
-The exact HEALTH extension fields, event allocations and auxiliary layouts in the endpoint-contract draft implement the approved direction of DEC-08/09, but are candidate definitions until the owner approves their detailed wire contract and the PR is merged. No component shall consume a draft as an approved baseline. Time-command sequencing, uncertainty semantics, clock freshness policy, exact System HK cached block composition and any additional routing policy remain separate decisions.
+DEC-10 approves the detailed HEALTH and event wire contract. Time-command sequencing, uncertainty semantics, clock freshness policy, exact System HK cached block composition and additional routing policy are handled by the follow-on decisions.
 
 New architecture, protocol, dependency, governance and scope decisions must be presented to the owner and approved before implementation. Routine implementation and corrections against already approved specifications may proceed without redundant approval. An unresolved interface definition is a decision request, not permission to invent a wire layout.
 
