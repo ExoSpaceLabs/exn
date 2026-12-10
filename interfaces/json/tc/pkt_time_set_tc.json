@@ -36,7 +36,8 @@
     {
       "name": "sequence",
       "type": "U16",
-      "bits": 16
+      "bits": 16,
+      "description": "16-bit application sequence owned independently by the immediate sender (DEC-11), not the CCSDS Packet Sequence Count."
     }
   ],
   "notes": "Default OBC -> endpoint mission-time synchronization; Ground -> OBC is also defined in ICD."
