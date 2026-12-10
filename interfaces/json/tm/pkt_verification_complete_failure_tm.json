@@ -1,0 +1,50 @@
+{
+  "name": "pkt_verification_complete_failure_tm",
+  "packetErrorControl": "crc16",
+  "primaryHeader": {
+    "version": 0,
+    "type": "TM",
+    "apid": 256,
+    "apidPolicy": "producer",
+    "secHdrFlag": 1,
+    "seqFlags": "UNSEG"
+  },
+  "pusHeader": {
+    "selector": "PUS:revC:TM",
+    "service": 1,
+    "subservice": 8,
+    "messageTypeCounter": 0,
+    "timeReferenceStatus": 0,
+    "destinationId": 16,
+    "time": {
+      "format": "CUC",
+      "epoch": "agency-defined:unix",
+      "pField": "implicit",
+      "coarseOctets": 4,
+      "fineOctets": 2
+    }
+  },
+  "appData": [
+    {
+      "name": "request_id",
+      "type": "BYTES",
+      "length": 4
+    },
+    {
+      "name": "failure_code",
+      "type": "U16",
+      "bits": 16
+    },
+    {
+      "name": "failure_data_length",
+      "type": "U16",
+      "bits": 16
+    },
+    {
+      "name": "failure_data",
+      "type": "BYTES",
+      "lengthFrom": "failure_data_length"
+    }
+  ],
+  "notes": "Default producer OBC -> Ground; override producer APID and destination for another TC hop. Common P0 failure reports have no auxiliary bytes."
+}

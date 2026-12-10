@@ -14,7 +14,7 @@ The exact common packet/header rules remain controlled by [ICD.md](ICD.md); endp
 
 EXN uses **ECSS-E-ST-70-41C (15 April 2016), PUS Revision C** as its only active PUS profile. This is the currently published active ECSS Packet Utilisation Standard; later public-review drafts are not treated as normative until formally published.
 
-CCSDSPack v2.0.0 provides the required PUS-C TC/TM secondary headers, fixed two-octet TC source ID and TM destination ID, acknowledgement flags, message type counter and CUC telemetry time support.
+CCSDSPack v2.0.0 provides the required PUS-C TC/TM profile for the existing Ground/HIL baseline; released v2.1.0 adds the selected OBC C11 core. See [the master ICD](ICD.md#0-active-protocol-baseline) for the current selection. The [generated P0 reference](p0-interface-reference.md) mirrors the migrated message definitions; operational service semantics remain here and in the common service contract.
 
 PUS-A is historical for EXN. Existing code that still uses Revision A is migration work, not a second supported mission profile.
 
@@ -81,12 +81,14 @@ The TC acknowledgement flags are selected deliberately per command class as defi
 
 Use the standard housekeeping messages needed by EXN:
 
-- **TC[3,5]**: enable periodic housekeeping report generation;
-- **TC[3,6]**: disable periodic housekeeping report generation;
+- **TC[3,5]**: enable periodic housekeeping report generation (deferred, not supported in P0);
+- **TC[3,6]**: disable periodic housekeeping report generation (deferred, not supported in P0);
 - **TC[3,27]**: generate a one-shot housekeeping parameter report;
 - **TM[3,25]**: housekeeping parameter report.
 
-EXN uses predeclared structure IDs HEARTBEAT/HEALTH/SENSORS/LINKS rather than requiring Ground to create arbitrary report definitions in the first baseline.
+P0 uses OBC-controlled one-shot polling, not endpoint periodic generation controls (DEC-05). The reserved catalogue IDs are retained; their layouts will be defined separately before implementation.
+
+EXN uses predeclared structure IDs HEARTBEAT/HEALTH/SENSORS/LINKS rather than requiring Ground to create arbitrary report definitions. DEC-08 limits P0 to HEARTBEAT and HEALTH; later profiles retain the other IDs.
 
 **Purpose:** Service 3 reports what a component *is doing and what its hardware is measuring*. The `SENSORS` structure is not generic hand-waving: for selected reference hardware its sensor IDs, units and required availability are defined centrally in `icd/hardware-sensors.md`. `HEALTH` contains software/resource state such as CPU load, storage, throttling flags and reset reason. Threshold evaluation belongs to Service 12; changing threshold/policy values belongs to Service 20.
 
@@ -143,7 +145,7 @@ uncertainty_ms:uint16
 sequence:uint16
 ```
 
-The OBC is the time authority and distributes this command to PI-CAM, Antenna, PI-MGMT and FPGA. Endpoint application clocks derive synchronized Unix time from a monotonic clock plus offset. The PUS-C **telemetry timestamp** is the mission CUC representation defined in `ICD.md` and `component-services.md`.
+The OBC is the time authority and distributes this command to registered endpoints (Antenna in P0). DEC-07 allocates source 0x01 for Ground provenance; OBC preserves it when distributing time. Sender authority is separate from provenance. DEC-11/14–16: Ground's logical TC is carried unchanged via PI-COMMS/exn-linkd; OBC originates independent distribution sequences. Diagnostic sequence handling, freshness and uncertainty follow [P0 endpoint contract](icd/p0-endpoints.md#mission-time). Endpoint application clocks derive synchronized Unix time from a monotonic clock plus offset. The PUS-C **telemetry timestamp** is the mission CUC representation defined in `ICD.md` and `component-services.md`.
 
 Verification is provided through Service 1.
 

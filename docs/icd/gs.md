@@ -86,7 +86,7 @@ Examples of direct Ground -> OBC requests include:
 
 - `TC[3,128]` EXN System HK — normal Ground spacecraft-HK request;
 - `TC[3,27]` one-shot OBC HK — diagnostic/direct endpoint request, not the normal flight snapshot;
-- `TC[9,128]` Set Mission Time;
+- `TC[9,128]` Set Mission Time (Ground-origin TC routed unchanged via PI-COMMS/exn-linkd; reference 60 s cadence, diagnostic sequence and conservative uncertainty per DEC-14–16);
 - OBC Service 20 configuration;
 - OBC Service 8 functions;
 - OBC Service 230 software-management requests.
@@ -144,6 +144,8 @@ repeat endpoint_count:
         block[block_length]
 ```
 
+DEC-12: each block is exactly the original validated TM[3,25] Application Data (embedded structure_id, sample_unix_ms and body), not a whole Space Packet and not a body-only slice. The outer and embedded structure IDs must agree; decode the block with the standalone HK application decoder using the enclosing producer APID. P0 block lengths are 32 for HEARTBEAT, 41 for OBC HEALTH, 54 for Antenna HEALTH. Duplicate structure IDs, inconsistent lengths or embedded ID mismatch invalidate the snapshot; do not partially interpret malformed blocks. Missing never-acquired blocks are permitted without removing the endpoint.
+
 Every registered spacecraft endpoint appears in the report, including the OBC itself. Future AOCS/EPS/thermal controllers therefore join the same snapshot model without changing the Ground request.
 
 `system_status` is:
@@ -168,7 +170,7 @@ A stale/offline endpoint is **not omitted**. Its entry remains present with the 
 - how many recovery attempts and successful recoveries have occurred;
 - the result and time of the most recent recovery decision.
 
-The cached HEARTBEAT block contains the endpoint's last reported `uptime_ms` and `restart_or_reset_count`. After a successful reboot those values reset/change naturally and the OBC recovery summary explains why.
+In P0 decode only HEARTBEAT/HEALTH blocks and the producer-specific HEALTH extension from [P0 endpoint contract](p0-endpoints.md); no dedicated LINKS or SENSORS blocks are expected. The cached HEARTBEAT block contains the endpoint's last reported `uptime_ms` and `restart_or_reset_count`. After a successful reboot those values reset/change naturally and the OBC recovery summary explains why.
 
 The System-HK report is built from the OBC cache and does not normally trigger downstream TCs. Supervision cadence, stale/offline thresholds, and which structures are maintained in the cache are configured separately through OBC Service 20.
 
@@ -201,7 +203,7 @@ Required operator coverage:
 
 - Service 1 request verification;
 - Service 3 heartbeat/HK/System HK;
-- Service 5 event/alarm display;
+- Service 5 event/alarm display with the P0 event dictionary and typed auxiliary layouts in [P0 endpoint contract](p0-endpoints.md); DEC-13 routes onboard events through OBC, which changes destination to Ground and recomputes CRC while preserving producer identity and original event/packet time. Ground decodes by producer APID, not by the physical gateway, and does not infer loss from gaps in a partially forwarded TM stream;
 - Service 8 recovery/reboot functions;
 - Service 9 OBC time synchronization/status;
 - Service 12 monitoring/alarm state;
@@ -221,7 +223,7 @@ GS telecommands use:
 - destination APID according to the direct hop;
 - acknowledgement flags from `../ICD.md`.
 
-GS decodes telemetry using `PUS:revC:TM` with the EXN six-octet CUC timestamp profile. For UNSYNCED/INVALID, require all-zero CUC and display time as unavailable rather than 1970-01-01. HOLDOVER is shown as estimated mission time; SYNCED as synchronized. Do not discard otherwise valid conforming verification, HK or event packets just because mission time is not yet synchronized.
+GS decodes telemetry using `PUS:revC:TM` with the EXN six-octet CUC timestamp profile. For UNSYNCED/INVALID, require all-zero CUC and display time as unavailable rather than 1970-01-01. HOLDOVER is shown as estimated mission time; SYNCED as synchronized. Do not discard otherwise valid conforming verification, HK or event packets just because mission time is not yet synchronized. For Service 5, display `event_unix_ms == UINT64_MAX` as unknown occurrence time independently of the PUS-C emission time/status; zero is a valid epoch value. P0 Ground shall not issue periodic HK controls TC[3,5]/TC[3,6]; OBC owns one-shot supervision polling.
 
 There is no GS Service 250 packet. Local daemon acknowledgements/status remain local IPC, while spacecraft request verification uses PUS Service 1.
 

@@ -4,6 +4,16 @@ This document records system, structural, interface-definition, and architecture
 
 ## 2026-12-10
 
+- Clarify DEC-11 logical TC identity versus physical PI-COMMS/exn-linkd carrier path. Implement approved DEC-14–17 reference time and bounded event delivery policies without changing packet layouts or allocating new remote parameter IDs.
+
+- Implement DEC-11–13: independent time sequence per sender, complete validated HK Application Data cache blocks, and OBC-owned event forwarding preserving original producer and counters; add independent wire examples.
+
+- Record DEC-07/08/09 and adopt DEC-10 detailed P0 endpoint HEALTH and event wire contracts in the model and ICD; preserve existing common packet layouts and time provenance.
+
+- Implement approved DEC-05 (P0 one-shot HK polling, periodic control deferred) and DEC-06 (unavailable event occurrence time UINT64_MAX), with independent event vectors and model tests.
+
+- Record approved JSON/committed artifacts/P0-first/develop decisions; add deterministic P0 interface generation and independent drift/contract validation. No wire allocation or component dependency changes.
+
 - Propose consistent Ground-proxy options, heartbeat policy, common Service 1 failure codes, startup time validity and Ground deployment-manifest provisioning for P0.
 - Select released CCSDSPack v2.1.0 for OBC C11 adoption; retain current GS/HIL pin and validate templates against both versions in interface CI.
 - Record HardRT 0.6.0 as OBC adoption candidate; component validation remains outstanding.

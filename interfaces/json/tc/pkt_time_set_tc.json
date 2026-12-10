@@ -1,0 +1,45 @@
+{
+  "name": "pkt_time_set_tc",
+  "packetErrorControl": "crc16",
+  "primaryHeader": {
+    "version": 0,
+    "type": "TC",
+    "apid": 257,
+    "apidPolicy": "destination",
+    "secHdrFlag": 1,
+    "seqFlags": "UNSEG"
+  },
+  "pusHeader": {
+    "selector": "PUS:revC:TC",
+    "acknowledgementFlags": 9,
+    "service": 9,
+    "subservice": 128,
+    "sourceId": 1
+  },
+  "appData": [
+    {
+      "name": "unix_ms",
+      "type": "U64",
+      "bits": 64
+    },
+    {
+      "name": "source",
+      "type": "U8",
+      "bits": 8,
+      "description": "Original time-source provenance: 0x01 Ground; other values reserved in P0. OBC preserves provenance when distributing."
+    },
+    {
+      "name": "uncertainty_ms",
+      "type": "U16",
+      "bits": 16,
+      "description": "Conservative bound in milliseconds; 0xFFFF unknown or unrepresentable (DEC-16). Include bounded transport/processing delay and clock drift."
+    },
+    {
+      "name": "sequence",
+      "type": "U16",
+      "bits": 16,
+      "description": "16-bit application sequence of the logical TC originator; diagnostic modulo-65536 (DEC-11/14). PI-COMMS/exn-linkd preserve Ground's original packet. Not the CCSDS Packet Sequence Count."
+    }
+  ],
+  "notes": "Default OBC -> endpoint mission-time synchronization; Ground -> OBC is also defined in ICD."
+}

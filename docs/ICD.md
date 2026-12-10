@@ -38,6 +38,8 @@ EXN uses one normative packet profile for all new and maintained components:
 
 There is no active PUS-A mission profile. Historical PUS-A traffic belongs only to repository history and migration notes. The current EXN-GS/HIL packet implementation has migrated to PUS-C. Remaining component implementations shall consume this PUS-C contract instead of extending legacy identifiers.
 
+For migrated P0 numeric definitions and application-data layouts, the [authoritative JSON model](../interfaces/model/p0.json) and [generated reference](p0-interface-reference.md) are the machine-readable source and its generated rendering. This ICD remains authoritative for operational semantics and non-migrated definitions. Model and ICD changes require central review together; discrepancies must be resolved rather than silently interpreted by consumers.
+
 ### 0.1 Normative endpoint identities
 
 | Node | APID | PUS-C Source/Destination ID | Role |
@@ -93,7 +95,7 @@ Examples:
 - PI-MGMT -> OBC platform HK: TM APID `0x104`, Destination ID `0x0001`.
 - OBC -> GS System HK report: TM APID `0x100`, Destination ID `0x0010`.
 
-The Packet Sequence Count authority follows the complete managed Packet Identification stream, not a vague "per sender" rule.
+The Packet Sequence Count authority follows the complete managed Packet Identification stream, not a vague "per sender" rule. DEC-11 concerns only the separate Service 9 application sequence owned by the logical TC originator. In deployed P0, Ground's TC travels via PI-COMMS and exn-linkd without any packet rewrite; there is no direct physical GS–OBC link. Under DEC-13 the OBC does not allocate new sequence counts for forwarded endpoint events: preserve the producing endpoint's Packet Sequence Control and message type counter; only change the PUS destination and recompute CRC as specified in the [P0 endpoint contract](icd/p0-endpoints.md).
 
 ### 1.3 Packet error control
 
@@ -183,7 +185,7 @@ Application logic uses:
 - `monotonic_ms:uint64` for timers and elapsed time;
 - `unix_ms:uint64` for synchronized mission time.
 
-PUS-C telemetry carries the six-octet CUC timestamp defined above. Endpoint application code shall derive it from its mission-time state; filesystem or host wall-clock timestamps and uptime are not mission authority. Absolute HK timestamps (`sample_unix_ms`, `snapshot_unix_ms`, `last_recovery_unix_ms`) use `UINT64_MAX` when unavailable or invalid at the instant recorded; zero remains a valid Unix-epoch value. Cached samples retain their original timestamp and are never retroactively assigned an epoch when synchronization arrives. See the [common time contract](component-services.md#7-time-model).
+PUS-C telemetry carries the six-octet CUC timestamp defined above. Endpoint application code shall derive it from its mission-time state; filesystem or host wall-clock timestamps and uptime are not mission authority. Absolute HK timestamps (`sample_unix_ms`, `snapshot_unix_ms`, `last_recovery_unix_ms`) and Service 5 `event_unix_ms` use `UINT64_MAX` when unavailable or invalid at the instant recorded; zero remains a valid Unix-epoch value. Cached samples and queued events retain their original occurrence/acquisition timestamp and are never retroactively assigned an epoch when synchronization arrives. See the [common time contract](component-services.md#7-time-model).
 
 ### 2.4 Service-definition clarity requirement
 
@@ -290,6 +292,8 @@ Standard one-shot messages:
 
 - `TC[3,27]` Generate one-shot HK report;
 - `TM[3,25]` HK report.
+
+P0 uses OBC-controlled one-shot polling; TC[3,5]/TC[3,6] periodic controls are deferred (DEC-05), with no new payload allocations.
 
 EXN System HK extensions:
 

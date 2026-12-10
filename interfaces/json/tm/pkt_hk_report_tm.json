@@ -1,0 +1,46 @@
+{
+  "name": "pkt_hk_report_tm",
+  "packetErrorControl": "crc16",
+  "primaryHeader": {
+    "version": 0,
+    "type": "TM",
+    "apid": 257,
+    "apidPolicy": "producer",
+    "secHdrFlag": 1,
+    "seqFlags": "UNSEG"
+  },
+  "pusHeader": {
+    "selector": "PUS:revC:TM",
+    "service": 3,
+    "subservice": 25,
+    "messageTypeCounter": 0,
+    "timeReferenceStatus": 0,
+    "destinationId": 1,
+    "time": {
+      "format": "CUC",
+      "epoch": "agency-defined:unix",
+      "pField": "implicit",
+      "coarseOctets": 4,
+      "fineOctets": 2
+    }
+  },
+  "appData": [
+    {
+      "name": "structure_id",
+      "type": "U16",
+      "bits": 16
+    },
+    {
+      "name": "sample_unix_ms",
+      "type": "U64",
+      "bits": 64,
+      "description": "UINT64_MAX when mission time unavailable at acquisition"
+    },
+    {
+      "name": "structure_body",
+      "type": "BYTES",
+      "description": "Body selected by structure_id; P0 supports hk_heartbeat and hk_health; HEALTH extension selected by producer APID via p0_contract.health_extensions."
+    }
+  ],
+  "notes": "Default PI-CAM -> OBC; override producer APID and destination as required."
+}

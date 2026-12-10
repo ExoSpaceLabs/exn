@@ -189,7 +189,7 @@ The target uses:
 
 - `TC[3,27]` — generate one-shot HK report;
 - `TM[3,25]` — HK report;
-- `TC[3,5]` / `TC[3,6]` — enable/disable periodic HK generation.
+- `TC[3,5]` / `TC[3,6]` — reserved in the EXN catalogue for later enable/disable periodic HK generation; not supported in P0 (DEC-05). P0 uses OBC-controlled one-shot polling with `TC[3,27]`.
 
 Each endpoint exposes predeclared HK structure IDs.
 
@@ -203,6 +203,8 @@ Each endpoint exposes predeclared HK structure IDs.
 | 4 | `LINKS` | endpoint/network/link status where applicable |
 | 5+ | endpoint-specific | Camera, FPGA, storage or other detailed blocks |
 
+DEC-08: in the `obc_pi_ground_mvp` profile, OBC and PI-COMMS implement only HEARTBEAT (1) and HEALTH (2). SENSORS, dedicated LINKS and other structures are deferred. A valid attributable TC[3,27] requesting an unsupported structure receives Service 1 `UNSUPPORTED_COMMAND`; malformed Application Data receives `INVALID_TC`. Do not create empty placeholder structures or poll deferred IDs. The full reference sensor requirements apply to later profiles, not P0.
+
 `HEARTBEAT` contains at minimum:
 
 - endpoint state;
@@ -212,7 +214,7 @@ Each endpoint exposes predeclared HK structure IDs.
 - last-error code;
 - restart/reset count.
 
-The OBC may poll or enable periodic heartbeat reports. Recommended integration defaults are **2 s heartbeat** and **10 s full health**, but these are runtime policy rather than wire constants.
+In P0 the OBC polls registered endpoints using one-shot HK; endpoint-generated periodic HK control is deferred (DEC-05). Later deployments may enable periodic heartbeat reports after their application contract is approved. Recommended integration defaults are **2 s heartbeat** and **10 s full health**, but these are runtime policy rather than wire constants.
 
 Endpoint installation/enablement is a **deployment configuration dimension**, not another value of the on-wire supervision state below. An endpoint that is deliberately absent (for example FPGA in the `obc_pi_ground_mvp` UART-only deployment) is not registered and is not polled, marked OFFLINE, recovered or counted as a heartbeat failure. A **configured/registered** endpoint that loses its link remains registered and is reported STALE/OFFLINE using the existing enum; firmware must never silently treat a runtime disconnect as de-provisioning. This distinction preserves the existing PUS-C identifiers and wire layouts. Absent-endpoint commands receive existing Service 1 failure semantics rather than indefinite waiting or fabricated success.
 
@@ -232,7 +234,7 @@ The OBC continuously refreshes its HK cache according to Service 20 supervision 
 
 Three consecutive missing heartbeat intervals are the integration default for transition from `OK` to `STALE` (6 s with the 2 s reference period). `offline_after_ms` controls transition to `OFFLINE` (15 s by default, measured from the last valid heartbeat using the OBC monotonic clock, not from entry into STALE). The configured Service 20 values remain authoritative. If `auto_recovery_enable` is set and the endpoint remains unavailable for `recovery_after_ms`, the OBC may trigger the endpoint's configured recovery action.
 
-The OBC emits a Service 5 event on every supervision-state and recovery-state transition. Automatic recovery is disabled by default until the platform-specific reset path has been verified.
+The OBC emits the essential P0 supervision events defined in the endpoint contract. Other supervision/recovery events in later profiles remain governed by their approved event dictionary. Automatic recovery is disabled by default until the platform-specific reset path has been verified.
 
 ### 5.3 Common HEARTBEAT / HEALTH wire prefix
 
@@ -268,9 +270,9 @@ extension_length:u16
 extension[extension_length]
 ```
 
-The extension is endpoint-defined and bounded by that endpoint ICD.
+The extension is selected by producer APID and bounded by that endpoint ICD. The P0 HEALTH extension layouts for OBC and Antenna are in the [generated P0 reference](p0-interface-reference.md#p0-endpoint-specific-bindings) and the [endpoint contract](icd/p0-endpoints.md). The common HEARTBEAT remains exactly 22 bytes after the 10-byte HK prefix; do not append Ground session state to HEARTBEAT.
 
-`TC[3,27]` requests a predeclared `structure_id:u16`. Periodic-enable/disable messages reference the same structure ID and generation policy.
+`TC[3,27]` requests a predeclared `structure_id:u16`. Periodic-enable/disable message IDs are retained for later use; their application layout and generation policy are not defined for P0. A structurally valid, attributable TC[3,5] or TC[3,6] addressed to a P0 endpoint receives Service 1 acceptance failure `UNSUPPORTED_COMMAND`; do not parse an invented application layout or change scheduling.
 
 ### 5.4 Sensor registry
 
@@ -325,7 +327,9 @@ data_length:u16
 data[data_length]
 ```
 
-`data` is event-specific and bounded. Severity is carried by the Service 5 subtype, not duplicated in the event ID or payload.
+`data` is event-specific and bounded. Severity is carried by the Service 5 subtype, not duplicated in the event ID or payload. DEC-13: P0 onboard events are consumed by OBC, which owns forwarding to Ground. Only the PUS Destination ID and CRC change on the forwarded copy; retain the producer APID, sequence counters, original TM timestamp/status and event body. See the [P0 endpoint contract](icd/p0-endpoints.md). DEC-17 adds bounded volatile FIFO delivery during temporary outages with oldest-queued-event overflow eviction and loss diagnostics; no persistent or guaranteed delivery.
+
+DEC-06: `event_unix_ms` records mission epoch time at event occurrence. When that time is UNSYNCED, INVALID or otherwise unavailable, encode `UINT64_MAX` (`0xFFFFFFFFFFFFFFFF`). Valid SYNCED/HOLDOVER occurrence times retain their epoch value; zero is a valid Unix-epoch time. This field is independent of the PUS-C TM timestamp at packet emission: a queued event may have unavailable occurrence time and valid emission time, or valid occurrence time and unavailable emission time. Do not retroactively timestamp an event after synchronization. Ground displays the sentinel as unknown, not as UTC or uptime, and preserves otherwise valid event content.
 
 ## 6. Monitoring and alarms
 
@@ -388,7 +392,7 @@ Payload:
 - `uncertainty_ms:uint16`;
 - `sequence:uint16`.
 
-The OBC sends the command to PI-CAM, PI-COMMS, PI-MGMT and FPGA after acquiring synchronization and periodically thereafter. Each endpoint should implement mission time as a local monotonic clock plus synchronized offset rather than depending on arbitrary wall-clock steps.
+DEC-07: `source` is original time-source provenance, not immediate sender identity. P0 allocates `0x01` = Ground; all other values are reserved. A valid attributable TC[9,128] with a reserved source receives `INVALID_TC`. Ground sends to OBC; OBC preserves provenance when distributing its current mission time to registered endpoints, using its own PUS Source ID. A provenance value never authorizes a sender. Only registered endpoints receive distribution (PI-COMMS in P0); later profiles may distribute to PI-CAM, PI-MGMT and FPGA. DEC-11: the 16-bit application sequence belongs to the logical TC originator. Ground's complete TC is routed unchanged through PI-COMMS and exn-linkd to OBC; neither carrier owns or rewrites its sequence or PUS Source ID. OBC independently originates the distribution TC to Antenna. The 14-bit CCSDS sequence count has its own existing rules. DEC-14–16 define diagnostic modulo-65536 sequences, the 60 s resync cadence, local 120 s HOLDOVER and 300 s INVALID reference ages, and conservative uncertainty with 0xFFFF unknown. OBC distributes only while SYNCED. See the [P0 endpoint contract](icd/p0-endpoints.md#mission-time). Each endpoint should implement mission time as a local monotonic clock plus synchronized offset rather than depending on arbitrary wall-clock steps.
 
 ### 7.3 Packet timestamp
 
@@ -398,7 +402,7 @@ The normative PUS-C telemetry timestamp is six-octet CUC:
 - two octets fine fraction;
 - EXN epoch: Unix epoch, 1970-01-01T00:00:00Z.
 
-This provides finer wire resolution than the application-level millisecond clock while preserving straightforward conversion to `unix_ms`. Apply the status/zero-CUC rules in [Master ICD §2.2](ICD.md#22-telemetry-secondary-header): UNSYNCED and INVALID use all-zero CUC; SYNCED and HOLDOVER encode mission time. HK absolute timestamps use `UINT64_MAX` when unavailable at the recorded instant, not uptime or host wall time. HOLDOVER is an estimate, not proof of synchronization. Cached timestamps are not corrected retroactively.
+This provides finer wire resolution than the application-level millisecond clock while preserving straightforward conversion to `unix_ms`. Apply the status/zero-CUC rules in [Master ICD §2.2](ICD.md#22-telemetry-secondary-header): UNSYNCED and INVALID use all-zero CUC; SYNCED and HOLDOVER encode mission time. HK absolute timestamps and Service 5 `event_unix_ms` use `UINT64_MAX` when unavailable at the recorded instant, not uptime or host wall time. HOLDOVER is an estimate, not proof of synchronization. Cached timestamps are not corrected retroactively.
 
 ## 8. Function management and component recovery
 
@@ -700,7 +704,7 @@ The functional minimum therefore includes:
 - payload forwarding enable/disable;
 - optional software rate limiting.
 
-Antenna HK includes link state, Ground-session state, TX/RX packet and byte counters, error/drop counters, throughput and technology-specific signal metrics when available.
+Antenna P0 HEALTH includes the essential link/session and forwarding counters defined in the endpoint contract; additional throughput, signal metrics and dedicated LINKS reporting are later-profile features.
 
 ## 11. FPGA processing service, Service 210
 
@@ -927,18 +931,20 @@ OBC Service 20 parameters include:
 | `0x0007` | `supervision.recovery_cooldown_ms` | U32 | 120000 |
 | `0x0008` | `supervision.max_auto_recoveries` | U8 | 3 |
 | `0x0010` | `time.resync_period_ms` | U32 | 60000 |
-| `0x0011` | `time.max_sync_age_ms` | U32 | deployment-defined |
+| `0x0011` | `time.max_sync_age_ms` | U32 | 120000 (P0 SYNCED-to-HOLDOVER age) |
 | `0x0020` | `transfer.default_chunk_size` | U16 | deployment-defined |
 
-Defaults are integration defaults and may be changed after measurement.
+Defaults are integration defaults and may be changed after measurement. DEC-15 sets the P0 INVALID age to 300000 ms by default, as deployment configuration (no new Service 20 ID); validate resync < HOLDOVER < INVALID.
 
 ### 13.2 OBC HK cache and spacecraft snapshot
 
-The OBC maintains the latest valid HEARTBEAT, HEALTH, SENSORS and LINKS structures received from every registered endpoint.
+The OBC maintains the latest valid required HK structures received from every registered endpoint. In P0 these are HEARTBEAT and HEALTH only; later profiles may add SENSORS and LINKS.
+
+DEC-12: cache the complete validated TM[3,25] Application Data including structure ID and original sample timestamp, not the entire packet or body only. System HK embeds those bytes unchanged, with the outer structure ID equal to the inner ID, and the original timestamp is never rewritten. See the [P0 endpoint contract](icd/p0-endpoints.md).
 
 This cache is populated by normal spacecraft supervision independently of Ground requests. The OBC requests endpoint HK with `TC[3,27]`, consumes `TM[3,25]`, and updates each endpoint's cached sample and supervision state. See the [System-HK sequence](diagrams.md#1-system-housekeeping-snapshot).
 
-The OBC may use periodic endpoint-generated HK instead where configured, but the ownership rule is unchanged: the OBC decides the supervision cadence and owns the authoritative cache.
+P0 uses one-shot OBC polling exclusively. A later approved profile may use periodic endpoint-generated HK where configured, but the ownership rule is unchanged: the OBC decides the supervision cadence and owns the authoritative cache.
 
 A Ground `TC[3,128]` does **not** select components and does not normally cause immediate downstream polling. It asks the OBC to serialize its current spacecraft snapshot into `TM[3,129]`.
 

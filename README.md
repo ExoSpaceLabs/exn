@@ -75,6 +75,10 @@ See [system architecture](docs/architecture.md) for the physical deployment, aut
 | [Reference inter-device links](docs/icd/inter-node-links.md) | PC↔Pi Wi-Fi, OBC Pi UART + KV260 USB CDC control, direct Pi↔KV260 Ethernet, framing and recovery |
 | [Hardware HK/sensors](docs/icd/hardware-sensors.md) | STM32H755, Raspberry Pi 5 and Kria K26/KV260 sensor IDs, units and availability |
 | [Shared interface artifacts](interfaces/) | CCSDSPack templates, JSON tooling mirrors and MCU C definitions |
+| [P0 mission model and generator](interfaces/model/README.md) | Authoritative JSON definitions, generation and validation |
+| [Generated P0 interface reference](docs/p0-interface-reference.md) | Packet IDs and application-data layouts |
+| [Approved decisions](docs/decisions.md) | Owner-approved interface and repository governance decisions |
+| [P0 acceptance checklist](docs/p0-acceptance.md) | Host contract and physical integration evidence gates |
 
 > [!IMPORTANT]
 > **This repository owns the complete EXN ICD.** Component implementations may document their internal design, but they must not independently redefine APIDs, PUS service/subservice numbers, payloads, control IDs, HK layouts, events, routing semantics or recovery protocols. Interface changes start here and propagate to implementations.
@@ -91,6 +95,10 @@ See [system architecture](docs/architecture.md) for the physical deployment, aut
 Reusable building blocks are [CCSDSPack](https://github.com/ExoSpaceLabs/CCSDSPack) (packet/PUS library, **v2.1.0** selected for new C11 OBC integration; existing GS/HIL uses v2.0.0), [HardRT](https://github.com/ExoSpaceLabs/hardrt) (STM32 runtime, **0.6.0** candidate for OBC adoption; existing OBC design documents 0.5.1), [DAS](https://github.com/Inczert/device-abstraction-stack) (device abstraction, **v0.1.0**), and optionally [SpWKit](https://github.com/ExoSpaceLabs/spwkit) (logical transport, **v0.7.0**). Their integration boundaries are described in [system architecture](docs/architecture.md). SpWKit is optional, and independent/private FPGA SpaceWire products are outside EXN scope.
 
 The reusable-library versions are integration selections, not mission wire-format revisions or evidence that the components already consume them. See [EXN #12](https://github.com/ExoSpaceLabs/exn/issues/12) and [P0 roadmap #19](https://github.com/ExoSpaceLabs/exn/issues/19). Component repositories own their exact tested dependency pins.
+
+## Development workflow
+
+Topic branches target `develop` through pull requests. Promote a qualified integration baseline from `develop` to `main` through a reviewed PR. See [CONTRIBUTING.md](CONTRIBUTING.md). Architectural, protocol, dependency, governance and scope changes require owner approval before implementation.
 
 ## Current status
 

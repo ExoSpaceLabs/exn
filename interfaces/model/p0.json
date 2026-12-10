@@ -1,0 +1,1829 @@
+{
+  "schema_version": 1,
+  "scope": "p0",
+  "profile": {
+    "ccsds_version": 0,
+    "packet_error_control": "crc16",
+    "pus_revision": "C",
+    "identifier_octets": 2,
+    "secondary_header_spare_octets": 0,
+    "sequence_flags": "UNSEG",
+    "byte_order": "big",
+    "tm_time": {
+      "format": "CUC",
+      "epoch": "agency-defined:unix",
+      "pField": "implicit",
+      "coarseOctets": 4,
+      "fineOctets": 2
+    }
+  },
+  "enums": {
+    "exn_apid_t": [
+      {
+        "symbol": "APID_GS",
+        "value": 240,
+        "hex": 3
+      },
+      {
+        "symbol": "APID_OBC",
+        "value": 256,
+        "hex": 3
+      },
+      {
+        "symbol": "APID_PI_CAM",
+        "value": 257,
+        "hex": 3
+      },
+      {
+        "symbol": "APID_FPGA",
+        "value": 258,
+        "hex": 3
+      },
+      {
+        "symbol": "APID_ANTENNA",
+        "value": 259,
+        "hex": 3
+      },
+      {
+        "symbol": "APID_PI_MGMT",
+        "value": 260,
+        "hex": 3
+      }
+    ],
+    "exn_pus_id_t": [
+      {
+        "symbol": "PUSID_OBC",
+        "value": 1,
+        "hex": 4
+      },
+      {
+        "symbol": "PUSID_PI_CAM",
+        "value": 2,
+        "hex": 4
+      },
+      {
+        "symbol": "PUSID_FPGA",
+        "value": 3,
+        "hex": 4
+      },
+      {
+        "symbol": "PUSID_ANTENNA",
+        "value": 4,
+        "hex": 4
+      },
+      {
+        "symbol": "PUSID_PI_MGMT",
+        "value": 5,
+        "hex": 4
+      },
+      {
+        "symbol": "PUSID_GS",
+        "value": 16,
+        "hex": 4
+      }
+    ],
+    "exn_service_t": [
+      {
+        "symbol": "SVC_VERIFY",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "SVC_HK",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "SVC_EVENTS",
+        "value": 5,
+        "hex": 0
+      },
+      {
+        "symbol": "SVC_FUNCTION",
+        "value": 8,
+        "hex": 0
+      },
+      {
+        "symbol": "SVC_TIME",
+        "value": 9,
+        "hex": 0
+      },
+      {
+        "symbol": "SVC_MONITOR",
+        "value": 12,
+        "hex": 0
+      },
+      {
+        "symbol": "SVC_PARAM",
+        "value": 20,
+        "hex": 0
+      },
+      {
+        "symbol": "SVC_CAMERA",
+        "value": 200,
+        "hex": 0
+      },
+      {
+        "symbol": "SVC_PROCESS",
+        "value": 210,
+        "hex": 0
+      },
+      {
+        "symbol": "SVC_OBJECT",
+        "value": 220,
+        "hex": 0
+      },
+      {
+        "symbol": "SVC_SOFTWARE",
+        "value": 230,
+        "hex": 0
+      }
+    ],
+    "exn_subservice_t": [
+      {
+        "symbol": "SUB_VERIFY_ACCEPT_OK",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_VERIFY_ACCEPT_FAIL",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_VERIFY_START_OK",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_VERIFY_START_FAIL",
+        "value": 4,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_VERIFY_PROGRESS_OK",
+        "value": 5,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_VERIFY_PROGRESS_FAIL",
+        "value": 6,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_VERIFY_COMPLETE_OK",
+        "value": 7,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_VERIFY_COMPLETE_FAIL",
+        "value": 8,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_HK_ENABLE_PERIODIC",
+        "value": 5,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_HK_DISABLE_PERIODIC",
+        "value": 6,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_HK_REPORT",
+        "value": 25,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_HK_REQUEST",
+        "value": 27,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_SYS_HK_REQUEST",
+        "value": 128,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_SYS_HK_REPORT",
+        "value": 129,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_EVENT_INFO",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_EVENT_LOW",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_EVENT_MEDIUM",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_EVENT_HIGH",
+        "value": 4,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_FUNCTION_PERFORM",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_TIME_SET_MISSION",
+        "value": 128,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_MONITOR_ENABLE_DEF",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_MONITOR_DISABLE_DEF",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_MONITOR_GET_OOL",
+        "value": 10,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_MONITOR_OOL_REPORT",
+        "value": 11,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_MONITOR_GET_STATUS",
+        "value": 13,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_MONITOR_STATUS_REPORT",
+        "value": 14,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_MONITOR_ENABLE",
+        "value": 15,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_MONITOR_DISABLE",
+        "value": 16,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_PARAM_REPORT_REQUEST",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_PARAM_REPORT",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_PARAM_SET",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_START",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_STOP",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_SET_CONFIGURATION",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_GET_CONFIGURATION",
+        "value": 4,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_CONFIGURATION_REPORT",
+        "value": 5,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_GET_CAPABILITIES",
+        "value": 6,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_CAPABILITIES",
+        "value": 7,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_LIST_PRODUCTS",
+        "value": 8,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_PRODUCT_CATALOG",
+        "value": 9,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_DELETE_PRODUCT",
+        "value": 10,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_GET_ACQ_STATUS",
+        "value": 11,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_CAM_ACQ_STATUS",
+        "value": 12,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_PROCESS_SUBMIT",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_PROCESS_CANCEL",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_PROCESS_GET_STATUS",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_PROCESS_STATUS",
+        "value": 4,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_PROCESS_GET_CAPS",
+        "value": 5,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_PROCESS_CAPS",
+        "value": 6,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_PROCESS_SMALL_RESULT",
+        "value": 7,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_OBJECT_START",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_OBJECT_STOP",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_OBJECT_GET_STATUS",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_OBJECT_METADATA",
+        "value": 10,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_OBJECT_CHUNK",
+        "value": 11,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_OBJECT_COMPLETE",
+        "value": 12,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_OBJECT_STATUS",
+        "value": 13,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_SW_GET_INVENTORY",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_SW_INVENTORY",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_SW_STAGE",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_SW_ACTIVATE",
+        "value": 4,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_SW_ROLLBACK",
+        "value": 5,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_SW_GET_STATUS",
+        "value": 6,
+        "hex": 0
+      },
+      {
+        "symbol": "SUB_SW_STATUS",
+        "value": 7,
+        "hex": 0
+      }
+    ],
+    "exn_route_target_t": [
+      {
+        "symbol": "EXN_TARGET_PI_CAM",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TARGET_FPGA",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TARGET_ANTENNA",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TARGET_PI_MGMT",
+        "value": 4,
+        "hex": 0
+      }
+    ],
+    "exn_verification_failure_code_t": [
+      {
+        "symbol": "EXN_VERIFY_FAILURE_INVALID_TC",
+        "value": 1,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_VERIFY_FAILURE_UNSUPPORTED_COMMAND",
+        "value": 2,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_VERIFY_FAILURE_TARGET_NOT_CONFIGURED",
+        "value": 3,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_VERIFY_FAILURE_NOT_AUTHORIZED",
+        "value": 4,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_VERIFY_FAILURE_RESOURCE_EXHAUSTED",
+        "value": 5,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_VERIFY_FAILURE_LINK_UNAVAILABLE",
+        "value": 6,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_VERIFY_FAILURE_REMOTE_TIMEOUT",
+        "value": 7,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_VERIFY_FAILURE_INTERNAL_ERROR",
+        "value": 8,
+        "hex": 4
+      }
+    ],
+    "exn_hk_structure_t": [
+      {
+        "symbol": "EXN_HK_HEARTBEAT",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_HK_HEALTH",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_HK_SENSORS",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_HK_LINKS",
+        "value": 4,
+        "hex": 0
+      }
+    ],
+    "exn_endpoint_state_t": [
+      {
+        "symbol": "EXN_STATE_UNKNOWN",
+        "value": 0,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_STATE_STARTING",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_STATE_READY",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_STATE_BUSY",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_STATE_DEGRADED",
+        "value": 4,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_STATE_ERROR",
+        "value": 5,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_STATE_UPDATING",
+        "value": 6,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_STATE_OFFLINE",
+        "value": 7,
+        "hex": 0
+      }
+    ],
+    "exn_supervision_state_t": [
+      {
+        "symbol": "EXN_SUPERVISION_UNKNOWN",
+        "value": 0,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_SUPERVISION_OK",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_SUPERVISION_STALE",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_SUPERVISION_OFFLINE",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_SUPERVISION_ERROR",
+        "value": 4,
+        "hex": 0
+      }
+    ],
+    "exn_recovery_state_t": [
+      {
+        "symbol": "EXN_RECOVERY_NONE",
+        "value": 0,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_PENDING",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_ACTION_SENT",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_WAITING_FOR_HEALTH",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_RECOVERED",
+        "value": 4,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_FAILED",
+        "value": 5,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_SUPPRESSED",
+        "value": 6,
+        "hex": 0
+      }
+    ],
+    "exn_recovery_reason_t": [
+      {
+        "symbol": "EXN_RECOVERY_REASON_NONE",
+        "value": 0,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_REASON_HEARTBEAT_TIMEOUT",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_REASON_HEALTH_TIMEOUT",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_REASON_PROTOCOL_ERROR",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_REASON_CRASH_LOOP",
+        "value": 4,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_REASON_THERMAL",
+        "value": 5,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_REASON_POWER_FAULT",
+        "value": 6,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_REASON_MANUAL",
+        "value": 7,
+        "hex": 0
+      }
+    ],
+    "exn_recovery_action_t": [
+      {
+        "symbol": "EXN_RECOVERY_ACTION_NONE",
+        "value": 0,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_ACTION_REINITIALIZE",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_ACTION_RESTART_SERVICE",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_ACTION_SOFT_REBOOT",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_ACTION_HARD_RESET",
+        "value": 4,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_ACTION_POWER_CYCLE",
+        "value": 5,
+        "hex": 0
+      }
+    ],
+    "exn_recovery_result_t": [
+      {
+        "symbol": "EXN_RECOVERY_RESULT_NONE",
+        "value": 0,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_RESULT_SUCCESS",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_RESULT_FAILED",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_RESULT_SUPPRESSED",
+        "value": 3,
+        "hex": 0
+      }
+    ],
+    "exn_system_hk_status_t": [
+      {
+        "symbol": "EXN_SYSTEM_HK_OK",
+        "value": 0,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_SYSTEM_HK_DEGRADED",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_SYSTEM_HK_ERROR",
+        "value": 2,
+        "hex": 0
+      }
+    ],
+    "exn_time_state_t": [
+      {
+        "symbol": "EXN_TIME_UNSYNCED",
+        "value": 0,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TIME_SYNCED",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TIME_HOLDOVER",
+        "value": 2,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TIME_INVALID",
+        "value": 3,
+        "hex": 0
+      }
+    ],
+    "exn_time_source_t": [
+      {
+        "symbol": "EXN_TIME_SOURCE_GROUND",
+        "value": 1,
+        "hex": 2
+      }
+    ],
+    "exn_p0_link_id_t": [
+      {
+        "symbol": "EXN_P0_LINK_GROUND_TCP",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_P0_LINK_ROUTER_IPC",
+        "value": 2,
+        "hex": 0
+      }
+    ],
+    "exn_p0_event_id_t": [
+      {
+        "symbol": "EXN_EVENT_OBC_BOOT",
+        "value": 4097,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_OBC_STALE",
+        "value": 4112,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_OBC_OFFLINE",
+        "value": 4113,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_OBC_RESTORED",
+        "value": 4114,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_OBC_TIME_LOST",
+        "value": 4160,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_OBC_TIME_SYNCED",
+        "value": 4161,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_ANTENNA_BOOT",
+        "value": 16385,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_ANTENNA_LINK_UP",
+        "value": 16400,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_ANTENNA_LINK_DOWN",
+        "value": 16401,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_ANTENNA_TIME_LOST",
+        "value": 16448,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_ANTENNA_TIME_SYNCED",
+        "value": 16449,
+        "hex": 4
+      }
+    ]
+  },
+  "macros": {
+    "ack": [
+      {
+        "symbol": "EXN_PUS_TC_ACK_ACCEPTANCE",
+        "value": 8,
+        "hex": 1
+      },
+      {
+        "symbol": "EXN_PUS_TC_ACK_COMPLETION",
+        "value": 1,
+        "hex": 1
+      },
+      {
+        "symbol": "EXN_PUS_TC_ACK_START",
+        "value": 4,
+        "hex": 1
+      },
+      {
+        "symbol": "EXN_PUS_TC_ACK_PROGRESS",
+        "value": 2,
+        "hex": 1
+      },
+      {
+        "symbol": "EXN_PUS_TC_ACK_READ_DEFAULT",
+        "value": 8,
+        "hex": 1
+      },
+      {
+        "symbol": "EXN_PUS_TC_ACK_CHANGE_DEFAULT",
+        "value": 9,
+        "hex": 1
+      },
+      {
+        "symbol": "EXN_PUS_TC_ACK_LONG_DEFAULT",
+        "value": 13,
+        "hex": 1
+      }
+    ],
+    "policy": [
+      {
+        "symbol": "EXN_ROUTE_OPTION_MIRROR_GS",
+        "value": 1,
+        "hex": 2
+      },
+      {
+        "symbol": "EXN_ROUTE_OPTIONS_MASK",
+        "value": 1,
+        "hex": 2
+      },
+      {
+        "symbol": "EXN_HEARTBEAT_DEFAULT_MS",
+        "value": 2000,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_HEALTH_DEFAULT_MS",
+        "value": 10000,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_MISSED_HEARTBEAT_DEFAULT",
+        "value": 3,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_OFFLINE_DEFAULT_MS",
+        "value": 15000,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_UNIX_MS_UNAVAILABLE",
+        "value": "UINT64_MAX"
+      },
+      {
+        "symbol": "EXN_TIME_RESYNC_DEFAULT_MS",
+        "value": 60000,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TIME_HOLDOVER_DEFAULT_MS",
+        "value": 120000,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TIME_INVALID_DEFAULT_MS",
+        "value": 300000,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_TIME_UNCERTAINTY_UNKNOWN",
+        "value": 65535,
+        "hex": 4
+      }
+    ],
+    "recovery": [
+      {
+        "symbol": "EXN_RECOVERY_FLAG_AUTO_ENABLED",
+        "value": 1,
+        "bit": 0
+      },
+      {
+        "symbol": "EXN_RECOVERY_FLAG_COOLDOWN_ACTIVE",
+        "value": 2,
+        "bit": 1
+      },
+      {
+        "symbol": "EXN_RECOVERY_FLAG_RETRY_LIMIT_REACHED",
+        "value": 4,
+        "bit": 2
+      },
+      {
+        "symbol": "EXN_RECOVERY_FLAG_HARD_RESET_AVAILABLE",
+        "value": 8,
+        "bit": 3
+      },
+      {
+        "symbol": "EXN_RECOVERY_FLAG_POWER_CYCLE_AVAILABLE",
+        "value": 16,
+        "bit": 4
+      }
+    ]
+  },
+  "layouts": {
+    "request_id": {
+      "c_type": "exn_request_id_t",
+      "fields": [
+        {
+          "name": "packet_id",
+          "type": "U16"
+        },
+        {
+          "name": "packet_sequence_control",
+          "type": "U16"
+        }
+      ]
+    },
+    "verification_failure": {
+      "c_type": "exn_verification_failure_prefix_t",
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "REF",
+          "layout": "request_id"
+        },
+        {
+          "name": "failure_code",
+          "type": "U16"
+        },
+        {
+          "name": "failure_data_length",
+          "type": "U16"
+        },
+        {
+          "name": "failure_data",
+          "type": "BYTES",
+          "length_from": "failure_data_length"
+        }
+      ]
+    },
+    "route_envelope": {
+      "c_type": "exn_route_envelope_t",
+      "fields": [
+        {
+          "name": "transaction_id",
+          "type": "U16"
+        },
+        {
+          "name": "target",
+          "type": "U8"
+        },
+        {
+          "name": "options",
+          "type": "U8"
+        }
+      ]
+    },
+    "system_hk": {
+      "c_type": "exn_system_hk_report_prefix_t",
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "REF",
+          "layout": "request_id",
+          "description": "Original System-HK TC Packet ID + Packet Sequence Control"
+        },
+        {
+          "name": "snapshot_unix_ms",
+          "type": "U64",
+          "description": "Mission snapshot time; UINT64_MAX when unavailable at snapshot creation"
+        },
+        {
+          "name": "system_status",
+          "type": "U8",
+          "description": "0 OK, 1 DEGRADED, 2 ERROR"
+        },
+        {
+          "name": "endpoint_count",
+          "type": "U8"
+        },
+        {
+          "name": "endpoints",
+          "type": "REPEAT",
+          "count_from": "endpoint_count",
+          "layout": "system_hk_endpoint",
+          "description": "Repeated producer_apid:u16, supervision_state:u8, endpoint_state:u8, recovery_state:u8, recovery_reason:u8, recovery_action:u8, recovery_flags:u8, recovery_attempts:u16, recovery_successes:u16, last_recovery_result:u8, heartbeat_age_ms:u32, health_age_ms:u32, last_recovery_unix_ms:u64, structure_count:u8; then repeated structure_id:u16, age_ms:u32, block_length:u16, block[block_length]; DEC-12 block is complete validated TM[3,25] Application Data including structure_id and sample_unix_ms; outer/inner IDs match."
+        }
+      ]
+    },
+    "system_hk_endpoint": {
+      "c_type": "exn_system_hk_endpoint_prefix_t",
+      "fields": [
+        {
+          "name": "producer_apid",
+          "type": "U16"
+        },
+        {
+          "name": "supervision_state",
+          "type": "U8"
+        },
+        {
+          "name": "endpoint_state",
+          "type": "U8"
+        },
+        {
+          "name": "recovery_state",
+          "type": "U8"
+        },
+        {
+          "name": "recovery_reason",
+          "type": "U8"
+        },
+        {
+          "name": "recovery_action",
+          "type": "U8"
+        },
+        {
+          "name": "recovery_flags",
+          "type": "U8"
+        },
+        {
+          "name": "recovery_attempts",
+          "type": "U16"
+        },
+        {
+          "name": "recovery_successes",
+          "type": "U16"
+        },
+        {
+          "name": "last_recovery_result",
+          "type": "U8"
+        },
+        {
+          "name": "heartbeat_age_ms",
+          "type": "U32"
+        },
+        {
+          "name": "health_age_ms",
+          "type": "U32"
+        },
+        {
+          "name": "last_recovery_unix_ms",
+          "type": "U64"
+        },
+        {
+          "name": "structure_count",
+          "type": "U8"
+        },
+        {
+          "name": "structures",
+          "type": "REPEAT",
+          "count_from": "structure_count",
+          "layout": "system_hk_structure"
+        }
+      ]
+    },
+    "system_hk_structure": {
+      "c_type": "exn_system_hk_structure_prefix_t",
+      "fields": [
+        {
+          "name": "structure_id",
+          "type": "U16"
+        },
+        {
+          "name": "age_ms",
+          "type": "U32"
+        },
+        {
+          "name": "block_length",
+          "type": "U16"
+        },
+        {
+          "name": "block",
+          "type": "BYTES",
+          "length_from": "block_length",
+          "description": "Complete validated TM[3,25] Application Data, including structure_id and original sample_unix_ms, excluding packet headers and CRC."
+        }
+      ]
+    },
+    "hk_report": {
+      "c_type": "exn_hk_report_prefix_t",
+      "fields": [
+        {
+          "name": "structure_id",
+          "type": "U16"
+        },
+        {
+          "name": "sample_unix_ms",
+          "type": "U64",
+          "description": "UINT64_MAX when mission time unavailable at acquisition"
+        },
+        {
+          "name": "structure_body",
+          "type": "BYTES",
+          "description": "Body selected by structure_id; P0 supports hk_heartbeat and hk_health; HEALTH extension selected by producer APID via p0_contract.health_extensions."
+        }
+      ]
+    },
+    "set_mission_time": {
+      "c_type": "exn_set_mission_time_t",
+      "fields": [
+        {
+          "name": "unix_ms",
+          "type": "U64"
+        },
+        {
+          "name": "source",
+          "type": "U8",
+          "description": "Original time-source provenance: 0x01 Ground; other values reserved in P0. OBC preserves provenance when distributing."
+        },
+        {
+          "name": "uncertainty_ms",
+          "type": "U16",
+          "description": "Conservative bound in milliseconds; 0xFFFF unknown or unrepresentable (DEC-16). Include bounded transport/processing delay and clock drift."
+        },
+        {
+          "name": "sequence",
+          "type": "U16",
+          "description": "16-bit application sequence of the logical TC originator; diagnostic modulo-65536 (DEC-11/14). PI-COMMS/exn-linkd preserve Ground's original packet. Not the CCSDS Packet Sequence Count."
+        }
+      ]
+    },
+    "empty": {
+      "fields": []
+    },
+    "verification_success": {
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "REF",
+          "layout": "request_id"
+        }
+      ]
+    },
+    "verification_progress": {
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "REF",
+          "layout": "request_id"
+        },
+        {
+          "name": "progress_step_id",
+          "type": "U16"
+        }
+      ]
+    },
+    "hk_request": {
+      "fields": [
+        {
+          "name": "structure_id",
+          "type": "U16",
+          "description": "P0 supports 1 HEARTBEAT and 2 HEALTH; SENSORS (3), LINKS (4) and endpoint-specific structures are deferred."
+        }
+      ]
+    },
+    "hk_heartbeat": {
+      "fields": [
+        {
+          "name": "endpoint_state",
+          "type": "U8"
+        },
+        {
+          "name": "time_state",
+          "type": "U8"
+        },
+        {
+          "name": "software_version_major",
+          "type": "U16"
+        },
+        {
+          "name": "software_version_minor",
+          "type": "U16"
+        },
+        {
+          "name": "software_version_patch",
+          "type": "U16"
+        },
+        {
+          "name": "uptime_ms",
+          "type": "U64"
+        },
+        {
+          "name": "last_error",
+          "type": "U16"
+        },
+        {
+          "name": "restart_or_reset_count",
+          "type": "U32"
+        }
+      ]
+    },
+    "hk_health": {
+      "fields": [
+        {
+          "name": "health_flags",
+          "type": "U32"
+        },
+        {
+          "name": "last_error",
+          "type": "U16"
+        },
+        {
+          "name": "error_count",
+          "type": "U32"
+        },
+        {
+          "name": "extension_length",
+          "type": "U16"
+        },
+        {
+          "name": "extension",
+          "type": "BYTES",
+          "length_from": "extension_length"
+        }
+      ]
+    },
+    "event_report": {
+      "fields": [
+        {
+          "name": "event_id",
+          "type": "U16"
+        },
+        {
+          "name": "event_unix_ms",
+          "type": "U64",
+          "description": "Mission epoch time at occurrence; UINT64_MAX when unavailable (DEC-06). Independent of TM emission time/status; zero is a valid epoch value."
+        },
+        {
+          "name": "source_state",
+          "type": "U8"
+        },
+        {
+          "name": "data_length",
+          "type": "U16"
+        },
+        {
+          "name": "data",
+          "type": "BYTES",
+          "length_from": "data_length",
+          "description": "Auxiliary layout selected by event ID and producer APID via p0_contract.events."
+        }
+      ]
+    },
+    "p0_obc_health_extension": {
+      "c_type": "exn_p0_obc_health_extension_t",
+      "fields": [
+        {
+          "name": "uart_ready",
+          "type": "U8",
+          "description": "0 unavailable, 1 locally ready; not proof of peer liveness"
+        },
+        {
+          "name": "uart_rx_packets",
+          "type": "U32"
+        },
+        {
+          "name": "uart_tx_packets",
+          "type": "U32"
+        },
+        {
+          "name": "uart_rx_rejected",
+          "type": "U32"
+        },
+        {
+          "name": "uart_tx_dropped",
+          "type": "U32"
+        },
+        {
+          "name": "uart_tx_queue_depth",
+          "type": "U16",
+          "description": "Current queued complete packets"
+        }
+      ]
+    },
+    "p0_antenna_health_extension": {
+      "c_type": "exn_p0_antenna_health_extension_t",
+      "fields": [
+        {
+          "name": "ground_connected",
+          "type": "U8",
+          "description": "0 disconnected, 1 connected"
+        },
+        {
+          "name": "router_connected",
+          "type": "U8",
+          "description": "0 detached, 1 attached to exn-linkd IPC; not proof of OBC liveness"
+        },
+        {
+          "name": "uplink_packets",
+          "type": "U32"
+        },
+        {
+          "name": "downlink_packets",
+          "type": "U32"
+        },
+        {
+          "name": "uplink_bytes",
+          "type": "U64"
+        },
+        {
+          "name": "downlink_bytes",
+          "type": "U64"
+        },
+        {
+          "name": "dropped_packets",
+          "type": "U32"
+        },
+        {
+          "name": "forwarding_queue_depth",
+          "type": "U16",
+          "description": "Current queued complete packets across both directions"
+        }
+      ]
+    },
+    "p0_event_boot": {
+      "c_type": "exn_p0_event_boot_t",
+      "fields": [
+        {
+          "name": "restart_or_reset_count",
+          "type": "U32"
+        }
+      ]
+    },
+    "p0_event_supervision": {
+      "c_type": "exn_p0_event_supervision_t",
+      "fields": [
+        {
+          "name": "affected_apid",
+          "type": "U16"
+        },
+        {
+          "name": "previous_state",
+          "type": "U8"
+        },
+        {
+          "name": "new_state",
+          "type": "U8"
+        }
+      ]
+    },
+    "p0_event_link": {
+      "c_type": "exn_p0_event_link_t",
+      "fields": [
+        {
+          "name": "link_id",
+          "type": "U8",
+          "description": "EXN_P0_LINK_GROUND_TCP or EXN_P0_LINK_ROUTER_IPC"
+        },
+        {
+          "name": "connected",
+          "type": "U8",
+          "description": "0 disconnected, 1 connected"
+        }
+      ]
+    },
+    "p0_event_time": {
+      "c_type": "exn_p0_event_time_t",
+      "fields": [
+        {
+          "name": "previous_time_state",
+          "type": "U8"
+        },
+        {
+          "name": "new_time_state",
+          "type": "U8"
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "name": "pkt_hk_req_tc",
+      "kind": "TC",
+      "service": "SVC_HK",
+      "subservice": "SUB_HK_REQUEST",
+      "apid": "APID_PI_CAM",
+      "pusid": "PUSID_OBC",
+      "template_capacity": 64,
+      "layout": "hk_request",
+      "notes": "Default OBC -> PI-CAM; override destination APID for another endpoint.",
+      "ack": "EXN_PUS_TC_ACK_READ_DEFAULT"
+    },
+    {
+      "name": "pkt_system_hk_req_tc",
+      "kind": "TC",
+      "service": "SVC_HK",
+      "subservice": "SUB_SYS_HK_REQUEST",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 64,
+      "layout": "empty",
+      "notes": "Direct GS -> OBC request for the complete current spacecraft HK snapshot. No component/detail selector; OBC supervision policy is configured separately through Service 20.",
+      "ack": "EXN_PUS_TC_ACK_READ_DEFAULT",
+      "proxyPreamble": false
+    },
+    {
+      "name": "pkt_time_set_tc",
+      "kind": "TC",
+      "service": "SVC_TIME",
+      "subservice": "SUB_TIME_SET_MISSION",
+      "apid": "APID_PI_CAM",
+      "pusid": "PUSID_OBC",
+      "template_capacity": 64,
+      "layout": "set_mission_time",
+      "notes": "Default OBC -> endpoint mission-time synchronization; Ground -> OBC is also defined in ICD.",
+      "ack": "EXN_PUS_TC_ACK_CHANGE_DEFAULT"
+    },
+    {
+      "name": "pkt_hk_report_tm",
+      "kind": "TM",
+      "service": "SVC_HK",
+      "subservice": "SUB_HK_REPORT",
+      "apid": "APID_PI_CAM",
+      "pusid": "PUSID_OBC",
+      "template_capacity": 256,
+      "layout": "hk_report",
+      "notes": "Default PI-CAM -> OBC; override producer APID and destination as required."
+    },
+    {
+      "name": "pkt_system_hk_tm",
+      "kind": "TM",
+      "service": "SVC_HK",
+      "subservice": "SUB_SYS_HK_REPORT",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 512,
+      "layout": "system_hk",
+      "notes": "Contains every OBC-registered endpoint, including stale/offline endpoints with last cached HK and compact OBC recovery-policy state. Detailed recovery journal is exported as a Service 220 diagnostic-log object. Absent optional endpoints are omitted according to the provisioned deployment profile. snapshot_unix_ms and last_recovery_unix_ms use UINT64_MAX when unavailable; cached sample timestamps retain original validity. UNSYNCED/INVALID PUS-C CUC is all zero."
+    },
+    {
+      "name": "pkt_verification_accept_success_tm",
+      "kind": "TM",
+      "service": "SVC_VERIFY",
+      "subservice": "SUB_VERIFY_ACCEPT_OK",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 64,
+      "layout": "verification_success",
+      "notes": "Default producer OBC -> Ground; override producer APID and destination for another TC hop. Common P0 failure reports have no auxiliary bytes."
+    },
+    {
+      "name": "pkt_verification_accept_failure_tm",
+      "kind": "TM",
+      "service": "SVC_VERIFY",
+      "subservice": "SUB_VERIFY_ACCEPT_FAIL",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 64,
+      "layout": "verification_failure",
+      "notes": "Default producer OBC -> Ground; override producer APID and destination for another TC hop. Common P0 failure reports have no auxiliary bytes."
+    },
+    {
+      "name": "pkt_verification_start_success_tm",
+      "kind": "TM",
+      "service": "SVC_VERIFY",
+      "subservice": "SUB_VERIFY_START_OK",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 64,
+      "layout": "verification_success",
+      "notes": "Default producer OBC -> Ground; override producer APID and destination for another TC hop. Common P0 failure reports have no auxiliary bytes."
+    },
+    {
+      "name": "pkt_verification_start_failure_tm",
+      "kind": "TM",
+      "service": "SVC_VERIFY",
+      "subservice": "SUB_VERIFY_START_FAIL",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 64,
+      "layout": "verification_failure",
+      "notes": "Default producer OBC -> Ground; override producer APID and destination for another TC hop. Common P0 failure reports have no auxiliary bytes."
+    },
+    {
+      "name": "pkt_verification_progress_success_tm",
+      "kind": "TM",
+      "service": "SVC_VERIFY",
+      "subservice": "SUB_VERIFY_PROGRESS_OK",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 64,
+      "layout": "verification_progress",
+      "notes": "Default producer OBC -> Ground; override producer APID and destination for another TC hop. Common P0 failure reports have no auxiliary bytes."
+    },
+    {
+      "name": "pkt_verification_progress_failure_tm",
+      "kind": "TM",
+      "service": "SVC_VERIFY",
+      "subservice": "SUB_VERIFY_PROGRESS_FAIL",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 64,
+      "layout": "verification_failure",
+      "notes": "Default producer OBC -> Ground; override producer APID and destination for another TC hop. Common P0 failure reports have no auxiliary bytes."
+    },
+    {
+      "name": "pkt_verification_complete_success_tm",
+      "kind": "TM",
+      "service": "SVC_VERIFY",
+      "subservice": "SUB_VERIFY_COMPLETE_OK",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 64,
+      "layout": "verification_success",
+      "notes": "Default producer OBC -> Ground; override producer APID and destination for another TC hop. Common P0 failure reports have no auxiliary bytes."
+    },
+    {
+      "name": "pkt_verification_complete_failure_tm",
+      "kind": "TM",
+      "service": "SVC_VERIFY",
+      "subservice": "SUB_VERIFY_COMPLETE_FAIL",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 64,
+      "layout": "verification_failure",
+      "notes": "Default producer OBC -> Ground; override producer APID and destination for another TC hop. Common P0 failure reports have no auxiliary bytes."
+    },
+    {
+      "name": "pkt_event_info_tm",
+      "kind": "TM",
+      "service": "SVC_EVENTS",
+      "subservice": "SUB_EVENT_INFO",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 256,
+      "layout": "event_report",
+      "notes": "Example OBC -> Ground template; producer and destination vary by event. Capacity is a tooling setting, not a normative event data limit."
+    },
+    {
+      "name": "pkt_event_low_tm",
+      "kind": "TM",
+      "service": "SVC_EVENTS",
+      "subservice": "SUB_EVENT_LOW",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 256,
+      "layout": "event_report",
+      "notes": "Example OBC -> Ground template; producer and destination vary by event. Capacity is a tooling setting, not a normative event data limit."
+    },
+    {
+      "name": "pkt_event_medium_tm",
+      "kind": "TM",
+      "service": "SVC_EVENTS",
+      "subservice": "SUB_EVENT_MEDIUM",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 256,
+      "layout": "event_report",
+      "notes": "Example OBC -> Ground template; producer and destination vary by event. Capacity is a tooling setting, not a normative event data limit."
+    },
+    {
+      "name": "pkt_event_high_tm",
+      "kind": "TM",
+      "service": "SVC_EVENTS",
+      "subservice": "SUB_EVENT_HIGH",
+      "apid": "APID_OBC",
+      "pusid": "PUSID_GS",
+      "template_capacity": 256,
+      "layout": "event_report",
+      "notes": "Example OBC -> Ground template; producer and destination vary by event. Capacity is a tooling setting, not a normative event data limit."
+    }
+  ],
+  "deferred": [
+    "DEC-05: periodic HK controls TC[3,5]/TC[3,6] are deferred; P0 uses OBC-controlled TC[3,27] polling. IDs retained, no P0 layouts.",
+    "DEC-08: SENSORS, dedicated LINKS and later endpoint-specific HK blocks are outside P0; their existing IDs are retained.",
+    "DEC-09: P0 essential event bindings are defined; recovery/watchdog and other non-P0 event payloads remain deferred. DEC-06 occurrence-time sentinel retained."
+  ],
+  "p0_contract": {
+    "supported_hk": [
+      "EXN_HK_HEARTBEAT",
+      "EXN_HK_HEALTH"
+    ],
+    "health_extensions": [
+      {
+        "producer": "APID_OBC",
+        "layout": "p0_obc_health_extension"
+      },
+      {
+        "producer": "APID_ANTENNA",
+        "layout": "p0_antenna_health_extension"
+      }
+    ],
+    "events": [
+      {
+        "event": "EXN_EVENT_OBC_BOOT",
+        "producer": "APID_OBC",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_boot"
+      },
+      {
+        "event": "EXN_EVENT_OBC_STALE",
+        "producer": "APID_OBC",
+        "subtypes": [
+          2
+        ],
+        "layout": "p0_event_supervision"
+      },
+      {
+        "event": "EXN_EVENT_OBC_OFFLINE",
+        "producer": "APID_OBC",
+        "subtypes": [
+          3
+        ],
+        "layout": "p0_event_supervision"
+      },
+      {
+        "event": "EXN_EVENT_OBC_RESTORED",
+        "producer": "APID_OBC",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_supervision"
+      },
+      {
+        "event": "EXN_EVENT_OBC_TIME_LOST",
+        "producer": "APID_OBC",
+        "subtypes": [
+          2,
+          3
+        ],
+        "layout": "p0_event_time"
+      },
+      {
+        "event": "EXN_EVENT_OBC_TIME_SYNCED",
+        "producer": "APID_OBC",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_time"
+      },
+      {
+        "event": "EXN_EVENT_ANTENNA_BOOT",
+        "producer": "APID_ANTENNA",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_boot"
+      },
+      {
+        "event": "EXN_EVENT_ANTENNA_LINK_UP",
+        "producer": "APID_ANTENNA",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_link"
+      },
+      {
+        "event": "EXN_EVENT_ANTENNA_LINK_DOWN",
+        "producer": "APID_ANTENNA",
+        "subtypes": [
+          2
+        ],
+        "layout": "p0_event_link"
+      },
+      {
+        "event": "EXN_EVENT_ANTENNA_TIME_LOST",
+        "producer": "APID_ANTENNA",
+        "subtypes": [
+          2,
+          3
+        ],
+        "layout": "p0_event_time"
+      },
+      {
+        "event": "EXN_EVENT_ANTENNA_TIME_SYNCED",
+        "producer": "APID_ANTENNA",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_time"
+      }
+    ],
+    "time_sequence": {
+      "ownership": "immediate_sender",
+      "width_bits": 16,
+      "hops": [
+        {
+          "source": "PUSID_GS",
+          "destination": "APID_OBC"
+        },
+        {
+          "source": "PUSID_OBC",
+          "destination": "APID_ANTENNA"
+        }
+      ],
+      "transport_path": [
+        "GS",
+        "PI-COMMS",
+        "exn-linkd",
+        "OBC"
+      ],
+      "transparent_carriers": [
+        "PI-COMMS",
+        "exn-linkd"
+      ],
+      "validation": "diagnostic_only",
+      "modulus": 65536
+    },
+    "system_hk_cache": {
+      "encoding": "complete_hk_application_data",
+      "embedded_structure_id_matches": true,
+      "includes_sample_timestamp": true,
+      "includes_packet_headers_or_crc": false
+    },
+    "event_routing": {
+      "authority": "APID_OBC",
+      "onboard_destination": "PUSID_OBC",
+      "ground_destination": "PUSID_GS",
+      "forwarded_changes": [
+        "pus_destination_id",
+        "crc16"
+      ],
+      "preserve_producer": true
+    },
+    "clock_freshness": {
+      "resync_ms": "EXN_TIME_RESYNC_DEFAULT_MS",
+      "holdover_ms": "EXN_TIME_HOLDOVER_DEFAULT_MS",
+      "invalid_ms": "EXN_TIME_INVALID_DEFAULT_MS",
+      "age_clock": "local_monotonic_since_accepted_sync",
+      "distribution_state": "EXN_TIME_SYNCED",
+      "configurable": true
+    },
+    "time_uncertainty": {
+      "units": "ms",
+      "unknown": "EXN_TIME_UNCERTAINTY_UNKNOWN",
+      "propagation": "conservative_sum",
+      "overflow": "unknown",
+      "unqualified_bound": "unknown"
+    },
+    "event_delivery": {
+      "queue": "bounded_volatile_fifo",
+      "overflow": "drop_oldest_queued",
+      "count_losses": true,
+      "drain_on_recovery": true,
+      "persistent": false,
+      "guaranteed_delivery": false,
+      "capacity": "deployment_defined_positive"
+    }
+  }
+}

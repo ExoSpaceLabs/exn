@@ -22,6 +22,12 @@ jobs:
       - name: Checkout EXN
         uses: actions/checkout@v4
 
+      - name: Verify generated P0 artifacts and model contract
+        run: |
+          python3 tools/generate_interfaces.py --check
+          python3 -m unittest discover -s tools -p 'test_interface_generator.py' -v
+          python3 -m unittest discover -s tools -p 'test_p0_runtime_policy.py' -v
+
       - name: Install build tools
         run: |
           sudo apt-get update
@@ -94,6 +100,25 @@ jobs:
         run: |
           cat >/tmp/exn_header_check.c <<'EOF'
           #include "interfaces/mcu-rtos/exn_interfaces.h"
+          _Static_assert(sizeof(exn_request_id_t) == 4u, "exn_request_id_t wire size");
+          _Static_assert(sizeof(exn_verification_failure_prefix_t) == 8u, "exn_verification_failure_prefix_t wire size");
+          _Static_assert(sizeof(exn_route_envelope_t) == 4u, "exn_route_envelope_t wire size");
+          _Static_assert(sizeof(exn_system_hk_report_prefix_t) == 14u, "exn_system_hk_report_prefix_t wire size");
+          _Static_assert(sizeof(exn_system_hk_endpoint_prefix_t) == 30u, "exn_system_hk_endpoint_prefix_t wire size");
+          _Static_assert(sizeof(exn_system_hk_structure_prefix_t) == 8u, "exn_system_hk_structure_prefix_t wire size");
+          _Static_assert(sizeof(exn_hk_report_prefix_t) == 10u, "exn_hk_report_prefix_t wire size");
+          _Static_assert(sizeof(exn_set_mission_time_t) == 13u, "exn_set_mission_time_t wire size");
+          _Static_assert(sizeof(exn_p0_obc_health_extension_t) == 19u, "exn_p0_obc_health_extension_t wire size");
+          _Static_assert(sizeof(exn_p0_antenna_health_extension_t) == 32u, "exn_p0_antenna_health_extension_t wire size");
+          _Static_assert(sizeof(exn_p0_event_boot_t) == 4u, "exn_p0_event_boot_t wire size");
+          _Static_assert(sizeof(exn_p0_event_supervision_t) == 4u, "exn_p0_event_supervision_t wire size");
+          _Static_assert(sizeof(exn_p0_event_link_t) == 2u, "exn_p0_event_link_t wire size");
+          _Static_assert(sizeof(exn_p0_event_time_t) == 2u, "exn_p0_event_time_t wire size");
+          _Static_assert(EXN_TIME_SOURCE_GROUND == 1u, "Ground provenance");
+          _Static_assert(EXN_TIME_RESYNC_DEFAULT_MS == 60000u, "resync default");
+          _Static_assert(EXN_TIME_HOLDOVER_DEFAULT_MS == 120000u, "holdover default");
+          _Static_assert(EXN_TIME_INVALID_DEFAULT_MS == 300000u, "invalid default");
+          _Static_assert(EXN_TIME_UNCERTAINTY_UNKNOWN == 0xFFFFu, "unknown uncertainty");
           _Static_assert(EXN_ROUTE_OPTIONS_MASK == 1u, "proxy options");
           _Static_assert(EXN_HEARTBEAT_DEFAULT_MS == 2000u, "heartbeat period");
           _Static_assert(EXN_HEALTH_DEFAULT_MS == 10000u, "health period");

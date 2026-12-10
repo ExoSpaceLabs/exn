@@ -96,28 +96,11 @@ Technology-specific network/radio setup remains deployment configuration until a
 
 ### 5.2 Antenna HK
 
-HEARTBEAT:
+P0 HEARTBEAT uses the exact common fixed layout (state, time state, version, uptime, error, restart count), without extra fields.
 
-- service state;
-- software version;
-- Ground link/session state;
-- time-sync state;
-- uptime;
-- last error;
-- restart count.
+P0 HEALTH uses the common prefix and the exact Antenna extension in [P0 endpoint contract](p0-endpoints.md): Ground TCP and router IPC state, packet/byte forwarding counters, drops and queue depth. Dedicated LINKS, SENSORS, throughput, last RX/TX time and technology-specific signal metrics are later-profile features.
 
-HEALTH/LINKS:
-
-- RX/TX packet counters;
-- RX/TX byte counters;
-- drop/error counters;
-- current throughput;
-- Ground session connected/disconnected state;
-- forwarding queue depth;
-- last receive/transmit time;
-- technology-specific signal quality/RSSI only when the selected Ground-link implementation exposes it.
-
-Representative events:
+DEC-13: Antenna emits its own Service 5 events to OBC, not independently to Ground. On the return route it transports OBC-forwarded Ground-addressed events without rewriting them. Essential P0 event IDs and typed payloads are defined in [P0 endpoint contract](p0-endpoints.md), including boot, Ground TCP/router IPC link transitions and mission time transitions. Other representative later-profile events include:
 
 - Ground link established/lost;
 - uplink rejected/disabled;
@@ -228,7 +211,7 @@ A failed post-activation health check triggers rollback where a previous version
 
 ## 11. Time
 
-PI-CAM, PI-COMMS and PI-MGMT consume OBC `TC[9,128] Set Mission Time`.
+PI-CAM, PI-COMMS and PI-MGMT consume OBC `TC[9,128] Set Mission Time` when registered. In deployed P0, PI-COMMS also transparently carries Ground's OBC-addressed TC without consuming it as a time command or replacing its logical source. Apply DEC-14–16 to the locally addressed OBC TC only. Apply DEC-17 bounded volatile event FIFO policy to local event and Ground forwarding ownership; see [P0 endpoint contract](p0-endpoints.md).
 
 PI-MGMT may also synchronize the Linux wall clock as an implementation convenience, but EXN mission timestamps shall use the synchronized mission-time abstraction rather than assuming Linux wall clock is authoritative.
 
