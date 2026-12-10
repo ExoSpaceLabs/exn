@@ -190,8 +190,95 @@ Fixed prefix: 13 bytes.
 | data_length | U16 |
 | data | BYTES (length: data_length) |
 
+### p0_obc_health_extension
+
+Fixed prefix: 19 bytes.
+
+| Field | Encoding |
+|---|---|
+| uart_ready | U8 |
+| uart_rx_packets | U32 |
+| uart_tx_packets | U32 |
+| uart_rx_rejected | U32 |
+| uart_tx_dropped | U32 |
+| uart_tx_queue_depth | U16 |
+
+### p0_antenna_health_extension
+
+Fixed prefix: 32 bytes.
+
+| Field | Encoding |
+|---|---|
+| ground_connected | U8 |
+| router_connected | U8 |
+| uplink_packets | U32 |
+| downlink_packets | U32 |
+| uplink_bytes | U64 |
+| downlink_bytes | U64 |
+| dropped_packets | U32 |
+| forwarding_queue_depth | U16 |
+
+### p0_event_boot
+
+Fixed prefix: 4 bytes.
+
+| Field | Encoding |
+|---|---|
+| restart_or_reset_count | U32 |
+
+### p0_event_supervision
+
+Fixed prefix: 4 bytes.
+
+| Field | Encoding |
+|---|---|
+| affected_apid | U16 |
+| previous_state | U8 |
+| new_state | U8 |
+
+### p0_event_link
+
+Fixed prefix: 2 bytes.
+
+| Field | Encoding |
+|---|---|
+| link_id | U8 |
+| connected | U8 |
+
+### p0_event_time
+
+Fixed prefix: 2 bytes.
+
+| Field | Encoding |
+|---|---|
+| previous_time_state | U8 |
+| new_time_state | U8 |
+
+## P0 endpoint-specific bindings
+
+Supported HK: EXN_HK_HEARTBEAT, EXN_HK_HEALTH.
+
+| Producer | HEALTH extension | Bytes |
+|---|---|---:|
+| 0x100 | p0_obc_health_extension | 19 |
+| 0x103 | p0_antenna_health_extension | 32 |
+
+| Event | ID | Producer | Subtypes | Auxiliary layout | Bytes |
+|---|---|---|---|---|---:|
+| EXN_EVENT_OBC_BOOT | 0x1001 | 0x100 | 1 | p0_event_boot | 4 |
+| EXN_EVENT_OBC_STALE | 0x1010 | 0x100 | 2 | p0_event_supervision | 4 |
+| EXN_EVENT_OBC_OFFLINE | 0x1011 | 0x100 | 3 | p0_event_supervision | 4 |
+| EXN_EVENT_OBC_RESTORED | 0x1012 | 0x100 | 1 | p0_event_supervision | 4 |
+| EXN_EVENT_OBC_TIME_LOST | 0x1040 | 0x100 | 2, 3 | p0_event_time | 2 |
+| EXN_EVENT_OBC_TIME_SYNCED | 0x1041 | 0x100 | 1 | p0_event_time | 2 |
+| EXN_EVENT_ANTENNA_BOOT | 0x4001 | 0x103 | 1 | p0_event_boot | 4 |
+| EXN_EVENT_ANTENNA_LINK_UP | 0x4010 | 0x103 | 1 | p0_event_link | 2 |
+| EXN_EVENT_ANTENNA_LINK_DOWN | 0x4011 | 0x103 | 2 | p0_event_link | 2 |
+| EXN_EVENT_ANTENNA_TIME_LOST | 0x4040 | 0x103 | 2, 3 | p0_event_time | 2 |
+| EXN_EVENT_ANTENNA_TIME_SYNCED | 0x4041 | 0x103 | 1 | p0_event_time | 2 |
+
 ## Deferred
 
 - DEC-05: periodic HK controls TC[3,5]/TC[3,6] are deferred; P0 uses OBC-controlled TC[3,27] polling. IDs retained, no P0 layouts.
-- Endpoint-specific SENSORS/LINKS and later services retain existing ICD and artifacts; only common service/subservice identity registry is migrated.
-- Event-specific IDs/data remain in endpoint ICDs; no new allocations. DEC-06 defines unavailable Service 5 occurrence time using EXN_UNIX_MS_UNAVAILABLE.
+- DEC-08: SENSORS, dedicated LINKS and later endpoint-specific HK blocks are outside P0; their existing IDs are retained.
+- DEC-09: P0 essential event bindings are defined; recovery/watchdog and other non-P0 event payloads remain deferred. DEC-06 occurrence-time sentinel retained.

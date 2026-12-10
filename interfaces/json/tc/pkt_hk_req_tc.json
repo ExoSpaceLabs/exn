@@ -21,7 +21,7 @@
       "name": "structure_id",
       "type": "U16",
       "bits": 16,
-      "description": "Predeclared HK structure: 1 HEARTBEAT, 2 HEALTH, 3 SENSORS, 4 LINKS"
+      "description": "P0 supports 1 HEARTBEAT and 2 HEALTH; SENSORS (3), LINKS (4) and endpoint-specific structures are deferred."
     }
   ],
   "notes": "Default OBC -> PI-CAM; override destination APID for another endpoint."

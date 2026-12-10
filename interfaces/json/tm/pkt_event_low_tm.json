@@ -49,6 +49,7 @@
     {
       "name": "data",
       "type": "BYTES",
+      "description": "Auxiliary layout selected by event ID and producer APID via p0_contract.events.",
       "lengthFrom": "data_length"
     }
   ],

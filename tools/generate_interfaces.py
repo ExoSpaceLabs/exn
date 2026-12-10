@@ -92,6 +92,25 @@ def validate(model):
             variable = kind in ("BYTES", "REPEAT")
             prior[n] = kind
         fixed(model, name)
+    contract = model["p0_contract"]
+    require(contract["supported_hk"] == ["EXN_HK_HEARTBEAT", "EXN_HK_HEALTH"], "P0 HK scope")
+    producers = set()
+    for entry in contract["health_extensions"]:
+        producer, layout = entry["producer"], entry["layout"]
+        require(producer in ("APID_OBC", "APID_ANTENNA") and producer not in producers, "health producer")
+        require(layout in model["layouts"] and all(f["type"] in WIDTHS for f in model["layouts"][layout]["fields"]), "health extension layout")
+        producers.add(producer)
+    require(producers == {"APID_OBC", "APID_ANTENNA"}, "missing P0 HEALTH extension")
+    event_ids = set()
+    for entry in contract["events"]:
+        event, producer, layout = entry["event"], entry["producer"], entry["layout"]
+        require(event in s and event.startswith("EXN_EVENT_") and s[event] not in event_ids, "duplicate/unknown event")
+        require(producer in producers and (s[event] >> 12) == (1 if producer == "APID_OBC" else 4), "event producer namespace")
+        require(layout in model["layouts"] and all(f["type"] in WIDTHS for f in model["layouts"][layout]["fields"]), "event layout")
+        require(entry["subtypes"] and len(set(entry["subtypes"])) == len(entry["subtypes"]) and all(v in (1, 2, 3, 4) for v in entry["subtypes"]), "event severity")
+        event_ids.add(s[event])
+    require(event_ids == {e["value"] for e in model["enums"]["exn_p0_event_id_t"]}, "missing event bindings")
+    require(s["EXN_TIME_SOURCE_GROUND"] == 1, "approved Ground provenance allocation")
     seen_names, seen_ids = set(), set()
     for m in model["messages"]:
         name = m["name"]
@@ -244,6 +263,17 @@ def markdown(model, s):
                     encoding += " (count: " + f["count_from"] + ")"
                 lines.append("| " + f["name"] + " | " + encoding + " |")
             lines.append("")
+    lines += ["## P0 endpoint-specific bindings", "",
+              "Supported HK: " + ", ".join(model["p0_contract"]["supported_hk"]) + ".", "",
+              "| Producer | HEALTH extension | Bytes |", "|---|---|---:|"]
+    for entry in model["p0_contract"]["health_extensions"]:
+        lines.append("| 0x%03X | %s | %d |" % (s[entry["producer"]], entry["layout"], fixed(model, entry["layout"])))
+    lines += ["", "| Event | ID | Producer | Subtypes | Auxiliary layout | Bytes |", "|---|---|---|---|---|---:|"]
+    for entry in model["p0_contract"]["events"]:
+        lines.append("| %s | 0x%04X | 0x%03X | %s | %s | %d |" %
+                     (entry["event"], s[entry["event"]], s[entry["producer"]],
+                      ", ".join(str(v) for v in entry["subtypes"]), entry["layout"], fixed(model, entry["layout"])))
+    lines += [""]
     lines += ["## Deferred", "", "\n".join("- " + x for x in model["deferred"]), ""]
     return "\n".join(lines)
 

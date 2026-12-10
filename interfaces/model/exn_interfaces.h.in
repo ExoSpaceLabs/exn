@@ -213,6 +213,12 @@ typedef enum {
 
 @ENUM:exn_time_state_t@
 
+@ENUM:exn_time_source_t@
+
+@ENUM:exn_p0_link_id_t@
+
+@ENUM:exn_p0_event_id_t@
+
 typedef enum {
   EXN_OBJECT_CAPTURED_IMAGE  = 0x0001u,
   EXN_OBJECT_DERIVED_IMAGE   = 0x0002u,
@@ -286,6 +292,18 @@ typedef struct EXN_PACKED {
 } exn_sensors_report_prefix_t;
 
 @STRUCT:set_mission_time@
+
+@STRUCT:p0_obc_health_extension@
+
+@STRUCT:p0_antenna_health_extension@
+
+@STRUCT:p0_event_boot@
+
+@STRUCT:p0_event_supervision@
+
+@STRUCT:p0_event_link@
+
+@STRUCT:p0_event_time@
 
 typedef struct EXN_PACKED {
   uint8_t acquisition_id_be[4];

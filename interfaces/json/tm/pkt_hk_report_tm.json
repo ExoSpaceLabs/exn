@@ -39,7 +39,7 @@
     {
       "name": "structure_body",
       "type": "BYTES",
-      "description": "Body selected by structure_id; see hk_heartbeat and hk_health; other structures remain in ICD"
+      "description": "Body selected by structure_id; P0 supports hk_heartbeat and hk_health; HEALTH extension selected by producer APID via p0_contract.health_extensions."
     }
   ],
   "notes": "Default PI-CAM -> OBC; override producer APID and destination as required."

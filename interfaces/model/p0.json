@@ -787,6 +787,82 @@
         "value": 3,
         "hex": 0
       }
+    ],
+    "exn_time_source_t": [
+      {
+        "symbol": "EXN_TIME_SOURCE_GROUND",
+        "value": 1,
+        "hex": 2
+      }
+    ],
+    "exn_p0_link_id_t": [
+      {
+        "symbol": "EXN_P0_LINK_GROUND_TCP",
+        "value": 1,
+        "hex": 0
+      },
+      {
+        "symbol": "EXN_P0_LINK_ROUTER_IPC",
+        "value": 2,
+        "hex": 0
+      }
+    ],
+    "exn_p0_event_id_t": [
+      {
+        "symbol": "EXN_EVENT_OBC_BOOT",
+        "value": 4097,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_OBC_STALE",
+        "value": 4112,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_OBC_OFFLINE",
+        "value": 4113,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_OBC_RESTORED",
+        "value": 4114,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_OBC_TIME_LOST",
+        "value": 4160,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_OBC_TIME_SYNCED",
+        "value": 4161,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_ANTENNA_BOOT",
+        "value": 16385,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_ANTENNA_LINK_UP",
+        "value": 16400,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_ANTENNA_LINK_DOWN",
+        "value": 16401,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_ANTENNA_TIME_LOST",
+        "value": 16448,
+        "hex": 4
+      },
+      {
+        "symbol": "EXN_EVENT_ANTENNA_TIME_SYNCED",
+        "value": 16449,
+        "hex": 4
+      }
     ]
   },
   "macros": {
@@ -1081,7 +1157,7 @@
         {
           "name": "structure_body",
           "type": "BYTES",
-          "description": "Body selected by structure_id; see hk_heartbeat and hk_health; other structures remain in ICD"
+          "description": "Body selected by structure_id; P0 supports hk_heartbeat and hk_health; HEALTH extension selected by producer APID via p0_contract.health_extensions."
         }
       ]
     },
@@ -1094,7 +1170,8 @@
         },
         {
           "name": "source",
-          "type": "U8"
+          "type": "U8",
+          "description": "Original time-source provenance: 0x01 Ground; other values reserved in P0. OBC preserves provenance when distributing."
         },
         {
           "name": "uncertainty_ms",
@@ -1136,7 +1213,7 @@
         {
           "name": "structure_id",
           "type": "U16",
-          "description": "Predeclared HK structure: 1 HEARTBEAT, 2 HEALTH, 3 SENSORS, 4 LINKS"
+          "description": "P0 supports 1 HEARTBEAT and 2 HEALTH; SENSORS (3), LINKS (4) and endpoint-specific structures are deferred."
         }
       ]
     },
@@ -1223,7 +1300,133 @@
         {
           "name": "data",
           "type": "BYTES",
-          "length_from": "data_length"
+          "length_from": "data_length",
+          "description": "Auxiliary layout selected by event ID and producer APID via p0_contract.events."
+        }
+      ]
+    },
+    "p0_obc_health_extension": {
+      "c_type": "exn_p0_obc_health_extension_t",
+      "fields": [
+        {
+          "name": "uart_ready",
+          "type": "U8",
+          "description": "0 unavailable, 1 locally ready; not proof of peer liveness"
+        },
+        {
+          "name": "uart_rx_packets",
+          "type": "U32"
+        },
+        {
+          "name": "uart_tx_packets",
+          "type": "U32"
+        },
+        {
+          "name": "uart_rx_rejected",
+          "type": "U32"
+        },
+        {
+          "name": "uart_tx_dropped",
+          "type": "U32"
+        },
+        {
+          "name": "uart_tx_queue_depth",
+          "type": "U16",
+          "description": "Current queued complete packets"
+        }
+      ]
+    },
+    "p0_antenna_health_extension": {
+      "c_type": "exn_p0_antenna_health_extension_t",
+      "fields": [
+        {
+          "name": "ground_connected",
+          "type": "U8",
+          "description": "0 disconnected, 1 connected"
+        },
+        {
+          "name": "router_connected",
+          "type": "U8",
+          "description": "0 detached, 1 attached to exn-linkd IPC; not proof of OBC liveness"
+        },
+        {
+          "name": "uplink_packets",
+          "type": "U32"
+        },
+        {
+          "name": "downlink_packets",
+          "type": "U32"
+        },
+        {
+          "name": "uplink_bytes",
+          "type": "U64"
+        },
+        {
+          "name": "downlink_bytes",
+          "type": "U64"
+        },
+        {
+          "name": "dropped_packets",
+          "type": "U32"
+        },
+        {
+          "name": "forwarding_queue_depth",
+          "type": "U16",
+          "description": "Current queued complete packets across both directions"
+        }
+      ]
+    },
+    "p0_event_boot": {
+      "c_type": "exn_p0_event_boot_t",
+      "fields": [
+        {
+          "name": "restart_or_reset_count",
+          "type": "U32"
+        }
+      ]
+    },
+    "p0_event_supervision": {
+      "c_type": "exn_p0_event_supervision_t",
+      "fields": [
+        {
+          "name": "affected_apid",
+          "type": "U16"
+        },
+        {
+          "name": "previous_state",
+          "type": "U8"
+        },
+        {
+          "name": "new_state",
+          "type": "U8"
+        }
+      ]
+    },
+    "p0_event_link": {
+      "c_type": "exn_p0_event_link_t",
+      "fields": [
+        {
+          "name": "link_id",
+          "type": "U8",
+          "description": "EXN_P0_LINK_GROUND_TCP or EXN_P0_LINK_ROUTER_IPC"
+        },
+        {
+          "name": "connected",
+          "type": "U8",
+          "description": "0 disconnected, 1 connected"
+        }
+      ]
+    },
+    "p0_event_time": {
+      "c_type": "exn_p0_event_time_t",
+      "fields": [
+        {
+          "name": "previous_time_state",
+          "type": "U8"
+        },
+        {
+          "name": "new_time_state",
+          "type": "U8"
         }
       ]
     }
@@ -1423,7 +1626,115 @@
   ],
   "deferred": [
     "DEC-05: periodic HK controls TC[3,5]/TC[3,6] are deferred; P0 uses OBC-controlled TC[3,27] polling. IDs retained, no P0 layouts.",
-    "Endpoint-specific SENSORS/LINKS and later services retain existing ICD and artifacts; only common service/subservice identity registry is migrated.",
-    "Event-specific IDs/data remain in endpoint ICDs; no new allocations. DEC-06 defines unavailable Service 5 occurrence time using EXN_UNIX_MS_UNAVAILABLE."
-  ]
+    "DEC-08: SENSORS, dedicated LINKS and later endpoint-specific HK blocks are outside P0; their existing IDs are retained.",
+    "DEC-09: P0 essential event bindings are defined; recovery/watchdog and other non-P0 event payloads remain deferred. DEC-06 occurrence-time sentinel retained."
+  ],
+  "p0_contract": {
+    "supported_hk": [
+      "EXN_HK_HEARTBEAT",
+      "EXN_HK_HEALTH"
+    ],
+    "health_extensions": [
+      {
+        "producer": "APID_OBC",
+        "layout": "p0_obc_health_extension"
+      },
+      {
+        "producer": "APID_ANTENNA",
+        "layout": "p0_antenna_health_extension"
+      }
+    ],
+    "events": [
+      {
+        "event": "EXN_EVENT_OBC_BOOT",
+        "producer": "APID_OBC",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_boot"
+      },
+      {
+        "event": "EXN_EVENT_OBC_STALE",
+        "producer": "APID_OBC",
+        "subtypes": [
+          2
+        ],
+        "layout": "p0_event_supervision"
+      },
+      {
+        "event": "EXN_EVENT_OBC_OFFLINE",
+        "producer": "APID_OBC",
+        "subtypes": [
+          3
+        ],
+        "layout": "p0_event_supervision"
+      },
+      {
+        "event": "EXN_EVENT_OBC_RESTORED",
+        "producer": "APID_OBC",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_supervision"
+      },
+      {
+        "event": "EXN_EVENT_OBC_TIME_LOST",
+        "producer": "APID_OBC",
+        "subtypes": [
+          2,
+          3
+        ],
+        "layout": "p0_event_time"
+      },
+      {
+        "event": "EXN_EVENT_OBC_TIME_SYNCED",
+        "producer": "APID_OBC",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_time"
+      },
+      {
+        "event": "EXN_EVENT_ANTENNA_BOOT",
+        "producer": "APID_ANTENNA",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_boot"
+      },
+      {
+        "event": "EXN_EVENT_ANTENNA_LINK_UP",
+        "producer": "APID_ANTENNA",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_link"
+      },
+      {
+        "event": "EXN_EVENT_ANTENNA_LINK_DOWN",
+        "producer": "APID_ANTENNA",
+        "subtypes": [
+          2
+        ],
+        "layout": "p0_event_link"
+      },
+      {
+        "event": "EXN_EVENT_ANTENNA_TIME_LOST",
+        "producer": "APID_ANTENNA",
+        "subtypes": [
+          2,
+          3
+        ],
+        "layout": "p0_event_time"
+      },
+      {
+        "event": "EXN_EVENT_ANTENNA_TIME_SYNCED",
+        "producer": "APID_ANTENNA",
+        "subtypes": [
+          1
+        ],
+        "layout": "p0_event_time"
+      }
+    ]
+  }
 }

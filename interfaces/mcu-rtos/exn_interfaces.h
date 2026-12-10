@@ -393,6 +393,29 @@ typedef enum {
 } exn_time_state_t;
 
 typedef enum {
+  EXN_TIME_SOURCE_GROUND = 0x01u
+} exn_time_source_t;
+
+typedef enum {
+  EXN_P0_LINK_GROUND_TCP = 1u,
+  EXN_P0_LINK_ROUTER_IPC = 2u
+} exn_p0_link_id_t;
+
+typedef enum {
+  EXN_EVENT_OBC_BOOT = 0x1001u,
+  EXN_EVENT_OBC_STALE = 0x1010u,
+  EXN_EVENT_OBC_OFFLINE = 0x1011u,
+  EXN_EVENT_OBC_RESTORED = 0x1012u,
+  EXN_EVENT_OBC_TIME_LOST = 0x1040u,
+  EXN_EVENT_OBC_TIME_SYNCED = 0x1041u,
+  EXN_EVENT_ANTENNA_BOOT = 0x4001u,
+  EXN_EVENT_ANTENNA_LINK_UP = 0x4010u,
+  EXN_EVENT_ANTENNA_LINK_DOWN = 0x4011u,
+  EXN_EVENT_ANTENNA_TIME_LOST = 0x4040u,
+  EXN_EVENT_ANTENNA_TIME_SYNCED = 0x4041u
+} exn_p0_event_id_t;
+
+typedef enum {
   EXN_OBJECT_CAPTURED_IMAGE  = 0x0001u,
   EXN_OBJECT_DERIVED_IMAGE   = 0x0002u,
   EXN_OBJECT_PROCESSING_MASK = 0x0003u,
@@ -508,6 +531,46 @@ typedef struct EXN_PACKED {
   uint8_t uncertainty_ms_be[2];
   uint8_t sequence_be[2];
 } exn_set_mission_time_t;
+
+typedef struct EXN_PACKED {
+  uint8_t uart_ready;
+  uint8_t uart_rx_packets_be[4];
+  uint8_t uart_tx_packets_be[4];
+  uint8_t uart_rx_rejected_be[4];
+  uint8_t uart_tx_dropped_be[4];
+  uint8_t uart_tx_queue_depth_be[2];
+} exn_p0_obc_health_extension_t;
+
+typedef struct EXN_PACKED {
+  uint8_t ground_connected;
+  uint8_t router_connected;
+  uint8_t uplink_packets_be[4];
+  uint8_t downlink_packets_be[4];
+  uint8_t uplink_bytes_be[8];
+  uint8_t downlink_bytes_be[8];
+  uint8_t dropped_packets_be[4];
+  uint8_t forwarding_queue_depth_be[2];
+} exn_p0_antenna_health_extension_t;
+
+typedef struct EXN_PACKED {
+  uint8_t restart_or_reset_count_be[4];
+} exn_p0_event_boot_t;
+
+typedef struct EXN_PACKED {
+  uint8_t affected_apid_be[2];
+  uint8_t previous_state;
+  uint8_t new_state;
+} exn_p0_event_supervision_t;
+
+typedef struct EXN_PACKED {
+  uint8_t link_id;
+  uint8_t connected;
+} exn_p0_event_link_t;
+
+typedef struct EXN_PACKED {
+  uint8_t previous_time_state;
+  uint8_t new_time_state;
+} exn_p0_event_time_t;
 
 typedef struct EXN_PACKED {
   uint8_t acquisition_id_be[4];
